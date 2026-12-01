@@ -29,7 +29,39 @@ describe('useDecks own decks', () => {
     expect(pub.uri).toBe(`at://did:plc:me/space.opendeck.deck/${pub.rkey}`)
     expect(priv.visibility).toBe('private')
     expect(airspace.vault.manage.ensure).toHaveBeenCalledTimes(1)
+    expect(airspace.vault.manage.ensure).toHaveBeenCalledWith({ policy: { type: 'personal' } })
     expect(airspace.deck.create).toHaveBeenCalledTimes(1)
+  })
+
+  it('creates the private space only once per session', async () => {
+    const airspace = signIn()
+    const decks = useDecks()
+    const priv = await decks.createDeck({ title: 'Secret' }, 'private')
+    await decks.createCard(priv.rkey, { front: 'a', back: 'b' }, 'private')
+    await decks.createDeck({ title: 'Another' }, 'private')
+    expect(airspace.vault.manage.ensure).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not write a private deck when the private space cannot be created, and retries next time', async () => {
+    const airspace = signIn()
+    airspace.vault.manage.ensure.mockRejectedValueOnce(new Error('Space not found'))
+    const decks = useDecks()
+    await expect(decks.createDeck({ title: 'Secret' }, 'private')).rejects.toThrow('Space not found')
+    expect(airspace.vault.deck.create).not.toHaveBeenCalled()
+    const deck = await decks.createDeck({ title: 'Secret' }, 'private')
+    expect(deck.visibility).toBe('private')
+    expect(airspace.vault.manage.ensure).toHaveBeenCalledTimes(2)
+  })
+
+  it('reads the author of a private deck from its space URI', async () => {
+    const airspace = signIn()
+    airspace.vault.deck.create.mockResolvedValueOnce({
+      uri: 'at:space/did:plc:me/space.opendeck.vault/self/did:plc:me/space.opendeck.deck/d1',
+      cid: 'c',
+      rkey: 'd1',
+    })
+    const deck = await useDecks().createDeck({ title: 'Secret' }, 'private')
+    expect(deck).toMatchObject({ author: 'did:plc:me', uri: 'at://did:plc:me/space.opendeck.deck/d1' })
   })
 
   it('falls back to a public deck when spaces are not supported', async () => {

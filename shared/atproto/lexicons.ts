@@ -235,7 +235,7 @@ export const lexicons = defineLexicons('space.opendeck', {
 
   vault: space(['deck', 'card', 'progress', 'session'], {
     key: 'self',
-    name: 'OpenDeck',
+    title: 'OpenDeck',
     description: 'Private OpenDeck decks, cards, study progress and study sessions.',
   }),
 })

@@ -39,7 +39,7 @@
     "@vite-pwa/nuxt": "^1.1.1",
     "@vueuse/core": "^15.0.0",
     "@vueuse/nuxt": "^15.0.0",
-    "airspace": "^0.1.6",
+    "airspace": "0.2.0",
     "dexie": "^4.4.6",
     "fflate": "^0.8.3",
     "fzstd": "^0.1.1",

@@ -24,10 +24,10 @@ interface FakeRecord {
 
 let counter = 0
 
-function fakeCollection(did: string, nsid: string) {
+function fakeCollection(did: string, nsid: string, location = `at://${did}`) {
   const rows = new Map<string, unknown>()
   const record = (rkey: string): FakeRecord => ({
-    uri: `at://${did}/${nsid}/${rkey}`,
+    uri: `${location}/${nsid}/${rkey}`,
     cid: `cid-${rkey}`,
     rkey,
     author: did,
@@ -35,7 +35,7 @@ function fakeCollection(did: string, nsid: string) {
   })
   const write = async (rkey: string, value: unknown) => {
     rows.set(rkey, structuredClone(value))
-    return { uri: `at://${did}/${nsid}/${rkey}`, cid: `cid-${rkey}`, rkey }
+    return { uri: `${location}/${nsid}/${rkey}`, cid: `cid-${rkey}`, rkey }
   }
   return {
     rows,
@@ -95,7 +95,10 @@ export function createFakeAirspace(did = 'did:plc:me') {
     Object.entries(NSIDS).map(([name, nsid]) => [name, fakeCollection(did, nsid)]),
   ) as Record<Name, Collection>
   const vaultCols = Object.fromEntries(
-    (['deck', 'card', 'progress', 'session'] as const).map((name) => [name, fakeCollection(did, NSIDS[name])]),
+    (['deck', 'card', 'progress', 'session'] as const).map((name) => [
+      name,
+      fakeCollection(did, NSIDS[name], `at:space/${did}/space.opendeck.vault/self/${did}`),
+    ]),
   ) as Record<'deck' | 'card' | 'progress' | 'session', Collection>
 
   const airspace = {

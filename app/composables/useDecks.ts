@@ -22,8 +22,6 @@ export interface CardView {
 
 const now = () => new Date().toISOString()
 
-let vaultConfigured = false
-
 const sharingDecks = new Map<string, Promise<boolean>>()
 
 function sharesDecks(did: string): Promise<boolean> {
@@ -60,18 +58,7 @@ export function recordUri(author: string, collection: string, rkey: string): str
 }
 
 export function useDecks() {
-  const { ensure } = useSpacesSupport()
-
-  async function ensureVaultConfigured(): Promise<void> {
-    if (vaultConfigured) return
-    vaultConfigured = true
-    try {
-      await requireAirspace().vault.manage.ensure()
-    } catch (err) {
-      vaultConfigured = false
-      console.error('[opendeck] failed to configure vault space', err)
-    }
-  }
+  const { ensure, ensureVault } = useSpacesSupport()
 
   function toDeckView(
     r: { uri: string; cid: string; rkey: string; author: string; value: unknown },
@@ -132,7 +119,7 @@ export function useDecks() {
     const airspace = requireAirspace()
     const value: DeckValue = { ...input, createdAt: now() }
     const private_ = visibility === 'private' && (await ensure())
-    if (private_) await ensureVaultConfigured()
+    if (private_) await ensureVault()
     const res = private_ ? await airspace.vault.deck.create(value) : await airspace.deck.create(value)
     const author = parseAtUri(res.uri).authority
     return {
@@ -244,7 +231,7 @@ export function useDecks() {
 
   async function createCard(deckRkey: string, input: Omit<CardValue, 'deck' | 'createdAt'>, visibility: Visibility) {
     const airspace = requireAirspace()
-    if (visibility === 'private') await ensureVaultConfigured()
+    if (visibility === 'private') await ensureVault()
     const value = { ...input, deck: deckRkey, createdAt: now() } as CardInput
     return visibility === 'private' ? airspace.vault.card.create(value) : airspace.card.create(value)
   }
