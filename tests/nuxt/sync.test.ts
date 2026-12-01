@@ -56,6 +56,29 @@ describe('useSync outbox', () => {
     expect(sync.syncFailed.value).toBe(false)
   })
 
+  it('creates the private space before the first write to it', async () => {
+    const airspace = signIn()
+    const sync = useSync()
+    await sync.enqueueProgress({ cardUri: 'a', cardRkey: 'r', progressRkey: null, value: progress() })
+    await sync.flush()
+    expect(airspace.vault.manage.ensure).toHaveBeenCalledWith({ policy: { type: 'personal' } })
+    expect(airspace.vault.manage.ensure.mock.invocationCallOrder[0]).toBeLessThan(
+      airspace.vault.progress.create.mock.invocationCallOrder[0]!,
+    )
+  })
+
+  it('keeps the outbox without writing when the private space cannot be created', async () => {
+    const airspace = signIn()
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    airspace.vault.manage.ensure.mockRejectedValue(new Error('Space not found'))
+    const sync = useSync()
+    await sync.enqueueProgress({ cardUri: 'a', cardRkey: 'r', progressRkey: null, value: progress() })
+    await sync.flush()
+    expect(airspace.vault.progress.create).not.toHaveBeenCalled()
+    expect(sync.pending.value).toBe(1)
+    expect(sync.syncFailed.value).toBe(true)
+  })
+
   it('flushes to the public repository without spaces support', async () => {
     const airspace = signIn()
     airspace.vault.supported.mockResolvedValue(false)

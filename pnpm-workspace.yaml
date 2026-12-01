@@ -4,6 +4,9 @@ allowBuilds:
   esbuild: false
   vue-demi: true
 
+minimumReleaseAgeExclude:
+  - airspace@0.2.0
+
 # 4.0.0-20260929 adds a dev-close-sockets Nitro plugin that breaks `nuxt dev`
 overrides:
   '@nuxt/cli': npm:@nuxt/cli-nightly@4.0.0-20260923-082744-ba05517

@@ -81,10 +81,18 @@ export function useSync() {
     clearTimeout(retryTimer)
     let failed = false
     try {
-      const { ensure } = useSpacesSupport()
+      const { ensure, ensureVault } = useSpacesSupport()
       const inVault = await ensure()
       const db = getDb()
       let entries = await db.outboxProgress.toArray()
+      if (inVault && (entries.length > 0 || (await db.outboxSessions.count()) > 0)) {
+        try {
+          await ensureVault()
+        } catch (err) {
+          console.error('[opendeck] failed to create the private space', err)
+          failed = true
+        }
+      }
       while (entries.length > 0 && !failed) {
         for (const e of entries) {
           try {

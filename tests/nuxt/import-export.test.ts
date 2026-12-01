@@ -33,6 +33,7 @@ describe('useImport', () => {
   it('imports into the private space', async () => {
     const airspace = signIn()
     await useImport().runImport([parsed('P', 2)], 'private')
+    expect(airspace.vault.manage.ensure).toHaveBeenCalledWith({ policy: { type: 'personal' } })
     expect(airspace.vault.batch).toHaveBeenCalledTimes(1)
     expect(airspace.vault.card.rows.size).toBe(2)
   })

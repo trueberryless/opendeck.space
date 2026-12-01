@@ -98,6 +98,7 @@ export function useImport() {
   async function batchCreateCards(values: CardInput[], visibility: Visibility) {
     const airspace = requireAirspace()
     if (visibility === 'private') {
+      await useSpacesSupport().ensureVault()
       await airspace.vault.batch((b) => {
         for (const v of values) b.card.create(v)
       })
