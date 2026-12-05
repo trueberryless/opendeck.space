@@ -173,7 +173,7 @@ const linkClass = 'text-(--accent) underline underline-offset-4 hover:opacity-80
               loading="lazy"
               size="lg"
             />
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
               <p class="truncate font-semibold text-neutral-900 dark:text-white">
                 {{ creditName(person) ?? `@${person.github}` }}
               </p>
@@ -186,6 +186,17 @@ const linkClass = 'text-(--accent) underline underline-offset-4 hover:opacity-80
                 >@{{ person.github }}</a
               >
             </div>
+            <a
+              v-if="person.did"
+              :href="`https://bsky.app/profile/${person.did}`"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-muted hover:text-highlighted -me-2 grid size-8 shrink-0 place-items-center rounded-md transition-colors"
+              :aria-label="$t('translations.onBluesky', { name: creditName(person) ?? person.github })"
+              :title="$t('translations.onBluesky', { name: creditName(person) ?? person.github })"
+            >
+              <UIcon name="i-opendeck-bluesky" class="size-4" aria-hidden="true" />
+            </a>
           </div>
           <ul class="mt-4 space-y-3">
             <li v-for="language in person.languages" :key="language.code">

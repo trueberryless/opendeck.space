@@ -6,11 +6,13 @@ import {
   type TranslationCheck,
   type TranslationFileStatus,
 } from '~~/shared/translations'
+import registry from '~/data/credits/credits.json'
 import { sameGithubUser } from '~~/shared/credits'
 
 export const TRANSLATION_NOTICE_KEY = 'opendeck-translation-notice-dismissed'
 
 export interface TranslationCredit {
+  did?: string
   github: string
   githubName?: string
   name?: string
@@ -27,6 +29,7 @@ export function translationCredits(): TranslationCredit[] {
       const person = people.get(check.github) ?? { github: check.github, languages: [], files: 0, since: check.date }
       if (check.name) person.name = check.name
       if (check.githubName) person.githubName = check.githubName
+      if (check.did) person.did = check.did
       if (check.date < person.since) person.since = check.date
       let language = person.languages.find((l) => l.code === code)
       if (!language) person.languages.push((language = { code, fluency: check.fluency, scopes: [] }))
@@ -37,6 +40,7 @@ export function translationCredits(): TranslationCredit[] {
     }
   }
   for (const person of people.values()) {
+    person.did ??= registry.people.find((entry) => sameGithubUser(entry.github, person.github))?.did
     for (const language of person.languages) {
       language.scopes.sort((a, b) => (a === 'ui' ? -1 : b === 'ui' ? 1 : a.localeCompare(b)))
     }

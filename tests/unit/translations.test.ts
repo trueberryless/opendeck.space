@@ -4,6 +4,10 @@ const status = vi.hoisted(() => ({
   value: {} as Record<string, unknown>,
 }))
 
+vi.mock('~/data/credits/credits.json', () => ({
+  default: { people: [{ did: 'did:plc:b', github: 'Bob' }] },
+}))
+
 vi.mock('virtual:translation-status', () => ({
   get default() {
     return status.value
@@ -40,6 +44,13 @@ describe('translationCredits', () => {
     expect(alice!.languages).toEqual([{ code: 'de', fluency: 'native', scopes: ['ui', 'garden'] }])
     expect(bob).toMatchObject({ github: 'bob', files: 2 })
     expect(bob!.languages.map((l) => l.code)).toEqual(['de', 'es'])
+  })
+
+  it('takes the did from the checks or else from the credits', async () => {
+    const { translationCredits } = await import('~/utils/translations')
+    status.value['ui/it'] = { checks: [check('carol')], pending: 0, total: 1 }
+    const people = translationCredits()
+    expect(people.map((p) => p.did)).toEqual(['did:plc:a', 'did:plc:b', undefined])
   })
 
   it('shows the credited name, then the GitHub name', async () => {

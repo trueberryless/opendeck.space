@@ -126,6 +126,7 @@
     "creditsBody": "Ces personnes ont lu des traductions texte par texte et y ont mis leur nom. Merci ! 💛",
     "creditsEmpty": "Personne n’a encore vérifié de traduction. La vôtre pourrait être la première.",
     "fluentSpeaker": "Courant",
+    "onBluesky": "{name} sur Bluesky",
     "helpTitle": "Vous parlez l'une de ces langues ?",
     "helpBody": "Vous pouvez aider sans écrire de code. Parcourez une traduction texte par texte à côté de l’original anglais, corrigez ce qui sonne faux et validez-la. Nous vous citerons ici par votre nom.",
     "reviewAction": "Relire une traduction",

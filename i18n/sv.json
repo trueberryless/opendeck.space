@@ -126,6 +126,7 @@
     "creditsBody": "De här personerna har läst översättningar text för text och står för dem med sitt namn. Tack! 💛",
     "creditsEmpty": "Ingen har granskat en översättning än. Din kan bli den första.",
     "fluentSpeaker": "Flytande",
+    "onBluesky": "{name} på Bluesky",
     "helpTitle": "Talar du något av de här språken?",
     "helpBody": "Du kan hjälpa till utan att skriva kod. Gå igenom en översättning text för text bredvid det engelska originalet, rätta det som låter fel och godkänn den. Vi nämner dig här med namn.",
     "reviewAction": "Granska en översättning",

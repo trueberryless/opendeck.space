@@ -25,7 +25,10 @@ export default defineNuxtConfig({
 
   ui: { fonts: false },
 
-  icon: { clientBundle: { scan: { globInclude: ['app/**/*.{vue,ts}'] } } },
+  icon: {
+    clientBundle: { scan: { globInclude: ['app/**/*.{vue,ts}'] } },
+    customCollections: [{ prefix: 'opendeck', dir: './app/assets/icons' }],
+  },
 
   routeRules: { '/app-shell': { ...CLIENT_RENDERED, prerender: true } },
 
