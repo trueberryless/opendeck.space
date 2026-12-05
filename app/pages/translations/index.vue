@@ -169,16 +169,16 @@ const linkClass = 'text-(--accent) underline underline-offset-4 hover:opacity-80
           <div class="flex items-center gap-3">
             <UAvatar
               :src="`https://github.com/${person.github}.png?size=96`"
-              :alt="person.name ?? person.github"
+              :alt="creditName(person) ?? person.github"
               loading="lazy"
               size="lg"
             />
             <div class="min-w-0">
               <p class="truncate font-semibold text-neutral-900 dark:text-white">
-                {{ person.name ?? `@${person.github}` }}
+                {{ creditName(person) ?? `@${person.github}` }}
               </p>
               <a
-                v-if="person.name"
+                v-if="creditName(person)"
                 :href="`https://github.com/${person.github}`"
                 target="_blank"
                 rel="noopener noreferrer"

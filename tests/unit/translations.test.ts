@@ -28,7 +28,7 @@ beforeEach(() => {
       pending: 2,
       total: 8,
     },
-    'garden/es': { checks: [check('bob')], pending: 0, total: 8 },
+    'garden/es': { checks: [check('bob', { githubName: 'Bob Builder' })], pending: 0, total: 8 },
   }
 })
 
@@ -40,6 +40,14 @@ describe('translationCredits', () => {
     expect(alice!.languages).toEqual([{ code: 'de', fluency: 'native', scopes: ['ui', 'garden'] }])
     expect(bob).toMatchObject({ github: 'bob', files: 2 })
     expect(bob!.languages.map((l) => l.code)).toEqual(['de', 'es'])
+  })
+
+  it('shows the credited name, then the GitHub name', async () => {
+    const { creditName, translationCredits } = await import('~/utils/translations')
+    const [alice, bob] = translationCredits()
+    expect(creditName(alice!)).toBe('Alice')
+    expect(creditName(bob!)).toBe('Bob Builder')
+    expect(creditName({ github: 'carol', languages: [], files: 0, since: '' })).toBeUndefined()
   })
 })
 

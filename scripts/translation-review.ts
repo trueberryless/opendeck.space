@@ -16,6 +16,7 @@ import { pluralCategories } from '../app/utils/plural.ts'
 import {
   CONFIRM_HEADING,
   englishLanguageName,
+  fetchGithubName,
   isUiPart,
   filePath,
   MAX_CHANGES,
@@ -260,6 +261,7 @@ function baseChecks(file: string): TranslationVerification[] {
 }
 
 const identity = approved && handle ? await resolveHandle(handle) : null
+const githubName = approved && !credit ? await fetchGithubName(issue.user.login, process.env.GH_TOKEN) : undefined
 
 if (approved) {
   const strings = Object.fromEntries(
@@ -274,6 +276,7 @@ if (approved) {
     github: issue.user.login,
     ...(identity ? { did: identity.did } : {}),
     ...(credit ? { name: credit } : {}),
+    ...(githubName ? { githubName } : {}),
     fluency: review.fluency!,
     date: new Date().toISOString().slice(0, 10),
     commit,

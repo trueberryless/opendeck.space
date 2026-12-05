@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  fetchGithubName,
   englishLanguageName,
   filePath,
   formatReview,
@@ -173,5 +174,36 @@ describe('formatReview / parseReview', () => {
 
   it('defaults to no changes', () => {
     expect(parseReview(JSON.stringify({ language: 'de', scope: 'ui', commit: 'x' }))?.changes).toEqual({})
+  })
+})
+
+describe('fetchGithubName', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('reads the public name of a GitHub user and sends the token', async () => {
+    const fetch = vi.fn(async () => Response.json({ login: 'octocat', name: ' Mona Lisa ' }))
+    vi.stubGlobal('fetch', fetch)
+    expect(await fetchGithubName('octocat', 'secret')).toBe('Mona Lisa')
+    expect(fetch).toHaveBeenCalledWith('https://api.github.com/users/octocat', {
+      headers: { accept: 'application/vnd.github+json', authorization: 'Bearer secret' },
+    })
+  })
+
+  it('returns nothing without a name, on errors and when offline', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ login: 'octocat', name: null })),
+    )
+    expect(await fetchGithubName('octocat')).toBeUndefined()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('', { status: 404 })),
+    )
+    expect(await fetchGithubName('ghost')).toBeUndefined()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Promise.reject(new Error('offline'))),
+    )
+    expect(await fetchGithubName('octocat')).toBeUndefined()
   })
 })

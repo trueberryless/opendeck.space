@@ -19,6 +19,7 @@ export type Fluency = 'native' | 'fluent'
 
 export interface TranslationVerification {
   github: string
+  githubName?: string
   did?: string
   name?: string
   fluency: Fluency
@@ -29,6 +30,15 @@ export interface TranslationVerification {
 }
 
 export type TranslationCheck = Omit<TranslationVerification, 'strings'>
+
+export async function fetchGithubName(login: string, token?: string): Promise<string | undefined> {
+  const response = await fetch(`https://api.github.com/users/${encodeURIComponent(login)}`, {
+    headers: { accept: 'application/vnd.github+json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+  }).catch(() => null)
+  if (!response?.ok) return undefined
+  const { name } = (await response.json()) as { name?: string | null }
+  return name?.trim() || undefined
+}
 
 export interface TranslationFileStatus {
   checks: TranslationCheck[]
