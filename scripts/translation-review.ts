@@ -18,7 +18,7 @@ import {
   englishLanguageName,
   fetchGithubName,
   GITHUB_NAME_HEADING,
-  GITHUB_NAME_OPT_IN,
+  isGithubNameOptIn,
   isUiPart,
   filePath,
   MAX_CHANGES,
@@ -28,6 +28,7 @@ import {
   reviewableStrings,
   REVIEW_HEADING,
   reviewUrl,
+  shouldFetchGithubName,
   samePlaceholders,
   SOURCE_LANGUAGE,
   sourceText,
@@ -267,13 +268,14 @@ if (approved) {
   const file = verificationPath(scope, language)
   const checks = readChecks(file)
   const index = checks.findIndex((c) => c.github === issue.user.login)
-  const showGithubName = (fields.get(GITHUB_NAME_HEADING) ?? '')
-    .split('\n')
-    .some((line) => line.trim() === `- [x] ${GITHUB_NAME_OPT_IN}`)
-  const githubName =
-    checks[index]?.issue !== issue.number && !credit && showGithubName
-      ? await fetchGithubName(issue.user.login, process.env.GH_TOKEN)
-      : undefined
+  const showGithubName = isGithubNameOptIn(fields.get(GITHUB_NAME_HEADING))
+  const fetchName = shouldFetchGithubName({
+    credit,
+    existingIssue: checks[index]?.issue,
+    issue: issue.number,
+    optedIn: showGithubName,
+  })
+  const githubName = fetchName ? await fetchGithubName(issue.user.login, process.env.GH_TOKEN) : undefined
   const strings = Object.fromEntries(
     [...new Set([...reviewedKeys, ...Object.keys(review.changes)])]
       .filter((key) => reviewable.has(key))

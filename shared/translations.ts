@@ -17,6 +17,8 @@ export const MAX_ISSUE_URL_LENGTH = 7500
 export const MAX_CHANGES = 500
 export const MAX_STRING_LENGTH = 2000
 
+const TICKED_BOX_RE = /^- \[x\]\s+(.*)$/i
+
 export type Fluency = 'native' | 'fluent'
 
 export interface TranslationVerification {
@@ -33,6 +35,19 @@ export interface TranslationVerification {
 }
 
 export type TranslationCheck = Omit<TranslationVerification, 'strings'>
+
+export function isGithubNameOptIn(field: string | undefined): boolean {
+  return (field ?? '').split('\n').some((line) => TICKED_BOX_RE.exec(line.trim())?.[1] === GITHUB_NAME_OPT_IN)
+}
+
+export function shouldFetchGithubName(options: {
+  credit: string
+  existingIssue?: number
+  issue: number
+  optedIn: boolean
+}): boolean {
+  return options.optedIn && !options.credit && options.existingIssue !== options.issue
+}
 
 export async function fetchGithubName(login: string, token?: string): Promise<string | undefined> {
   try {
