@@ -126,6 +126,7 @@
     "creditsBody": "Aquestes persones han llegit traduccions text per text i hi han posat el seu nom. Gràcies! 💛",
     "creditsEmpty": "Encara ningú no ha revisat cap traducció. La teva podria ser la primera.",
     "fluentSpeaker": "Parlant fluid",
+    "onBluesky": "{name} a Bluesky",
     "helpTitle": "Parles alguna d'aquestes llengües?",
     "helpBody": "Pots ajudar sense escriure codi. Repassa una traducció text per text al costat de l’original anglès, corregeix el que soni malament i aprova-la. T’esmentarem aquí pel teu nom.",
     "reviewAction": "Revisa una traducció",

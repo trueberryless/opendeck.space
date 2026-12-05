@@ -4,6 +4,10 @@ const status = vi.hoisted(() => ({
   value: {} as Record<string, unknown>,
 }))
 
+vi.mock('~/data/credits/credits.json', () => ({
+  default: { people: [{ did: 'did:plc:b', github: 'Bob' }] },
+}))
+
 vi.mock('virtual:translation-status', () => ({
   get default() {
     return status.value
@@ -28,7 +32,7 @@ beforeEach(() => {
       pending: 2,
       total: 8,
     },
-    'garden/es': { checks: [check('bob')], pending: 0, total: 8 },
+    'garden/es': { checks: [check('bob', { githubName: 'Bob Builder' })], pending: 0, total: 8 },
   }
 })
 
@@ -40,6 +44,32 @@ describe('translationCredits', () => {
     expect(alice!.languages).toEqual([{ code: 'de', fluency: 'native', scopes: ['ui', 'garden'] }])
     expect(bob).toMatchObject({ github: 'bob', files: 2 })
     expect(bob!.languages.map((l) => l.code)).toEqual(['de', 'es'])
+  })
+
+  it('takes the did from the checks or else from the credits', async () => {
+    const { translationCredits } = await import('~/utils/translations')
+    status.value['ui/it'] = { checks: [check('carol')], pending: 0, total: 1 }
+    const people = translationCredits()
+    expect(people.map((p) => p.did)).toEqual(['did:plc:a', 'did:plc:b', undefined])
+  })
+
+  it('uses a GitHub display name only with opt-in and prefers a custom name', async () => {
+    const { creditName, translationCredits } = await import('~/utils/translations')
+    const [alice, bob] = translationCredits()
+    expect(creditName(alice!)).toBe('Alice')
+    expect(creditName(bob!)).toBeUndefined()
+
+    status.value['garden/es'] = {
+      checks: [
+        check('alice', { githubName: 'Alice GitHub', showGithubName: true }),
+        check('bob', { githubName: 'Bob Builder', showGithubName: true }),
+      ],
+      pending: 0,
+      total: 8,
+    }
+    const optedIn = translationCredits()
+    expect(creditName(optedIn[0]!)).toBe('Alice')
+    expect(creditName(optedIn[1]!)).toBe('Bob Builder')
   })
 })
 

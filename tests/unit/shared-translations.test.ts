@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  fetchGithubName,
+  GITHUB_NAME_OPT_IN,
+  isGithubNameOptIn,
+  shouldFetchGithubName,
   englishLanguageName,
   filePath,
   formatReview,
@@ -173,5 +177,65 @@ describe('formatReview / parseReview', () => {
 
   it('defaults to no changes', () => {
     expect(parseReview(JSON.stringify({ language: 'de', scope: 'ui', commit: 'x' }))?.changes).toEqual({})
+  })
+})
+
+describe('fetchGithubName', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('reads the public name of a GitHub user and sends the token', async () => {
+    const fetch = vi.fn(async () => Response.json({ login: 'octocat', name: ' Mona Lisa ' }))
+    vi.stubGlobal('fetch', fetch)
+    expect(await fetchGithubName('octocat', 'secret')).toBe('Mona Lisa')
+    expect(fetch).toHaveBeenCalledWith('https://api.github.com/users/octocat', {
+      headers: { accept: 'application/vnd.github+json', authorization: 'Bearer secret' },
+    })
+  })
+
+  it('returns nothing when a successful response body cannot be parsed', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('not JSON')),
+    )
+    await expect(fetchGithubName('octocat')).resolves.toBeUndefined()
+  })
+
+  it('returns nothing without a name, on errors and when offline', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ login: 'octocat', name: null })),
+    )
+    expect(await fetchGithubName('octocat')).toBeUndefined()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('', { status: 404 })),
+    )
+    expect(await fetchGithubName('ghost')).toBeUndefined()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Promise.reject(new Error('offline'))),
+    )
+    expect(await fetchGithubName('octocat')).toBeUndefined()
+  })
+})
+
+describe('isGithubNameOptIn', () => {
+  it('reads the ticked opt-in box, whatever case GitHub uses for the tick', () => {
+    expect(isGithubNameOptIn(`- [x] ${GITHUB_NAME_OPT_IN}`)).toBe(true)
+    expect(isGithubNameOptIn(`- [X] ${GITHUB_NAME_OPT_IN}`)).toBe(true)
+    expect(isGithubNameOptIn(`- [ ] ${GITHUB_NAME_OPT_IN}`)).toBe(false)
+    expect(isGithubNameOptIn('- [X] Something else')).toBe(false)
+    expect(isGithubNameOptIn(undefined)).toBe(false)
+  })
+})
+
+describe('shouldFetchGithubName', () => {
+  it('looks up the name only for an opted-in approval without a credit name from a new issue', () => {
+    const approval = { credit: '', issue: 7, optedIn: true }
+    expect(shouldFetchGithubName(approval)).toBe(true)
+    expect(shouldFetchGithubName({ ...approval, existingIssue: 3 })).toBe(true)
+    expect(shouldFetchGithubName({ ...approval, existingIssue: 7 })).toBe(false)
+    expect(shouldFetchGithubName({ ...approval, credit: 'Mona' })).toBe(false)
+    expect(shouldFetchGithubName({ ...approval, optedIn: false })).toBe(false)
   })
 })
