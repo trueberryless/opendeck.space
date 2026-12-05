@@ -22,7 +22,13 @@ body:
     id: credit
     attributes:
       label: Name for the credits (optional)
-      description: Shown next to your GitHub username on opendeck.space/translations. Leave empty to show only your username.
+      description: Shown next to your GitHub username on opendeck.space/translations. Leave empty to show only your username unless you opt in below.
+  - type: checkboxes
+    id: github-name
+    attributes:
+      label: GitHub display name (optional)
+      options:
+        - label: Use my public GitHub display name if I leave the credit name blank.
   - type: input
     id: handle
     attributes:

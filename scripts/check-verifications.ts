@@ -26,6 +26,7 @@ for (const file of checkFiles) {
         (c.did === undefined || isDid(c.did)) &&
         (c.name === undefined || typeof c.name === 'string') &&
         (c.githubName === undefined || typeof c.githubName === 'string') &&
+        (c.showGithubName === undefined || typeof c.showGithubName === 'boolean') &&
         (c.fluency === 'native' || c.fluency === 'fluent') &&
         typeof c.date === 'string' &&
         typeof c.commit === 'string' &&

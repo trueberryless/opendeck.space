@@ -189,6 +189,14 @@ describe('fetchGithubName', () => {
     })
   })
 
+  it('returns nothing when a successful response body cannot be parsed', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('not JSON')),
+    )
+    await expect(fetchGithubName('octocat')).resolves.toBeUndefined()
+  })
+
   it('returns nothing without a name, on errors and when offline', async () => {
     vi.stubGlobal(
       'fetch',

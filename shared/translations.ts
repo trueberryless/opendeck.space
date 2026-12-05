@@ -11,6 +11,8 @@ export const FIX_TEMPLATE = '3_translation_fix.yaml'
 export const REVIEW_FIELD = 'review'
 export const REVIEW_HEADING = 'Review'
 export const CONFIRM_HEADING = 'Confirmation'
+export const GITHUB_NAME_HEADING = 'GitHub display name (optional)'
+export const GITHUB_NAME_OPT_IN = 'Use my public GitHub display name if I leave the credit name blank.'
 export const MAX_ISSUE_URL_LENGTH = 7500
 export const MAX_CHANGES = 500
 export const MAX_STRING_LENGTH = 2000
@@ -20,6 +22,7 @@ export type Fluency = 'native' | 'fluent'
 export interface TranslationVerification {
   github: string
   githubName?: string
+  showGithubName?: boolean
   did?: string
   name?: string
   fluency: Fluency
@@ -32,12 +35,16 @@ export interface TranslationVerification {
 export type TranslationCheck = Omit<TranslationVerification, 'strings'>
 
 export async function fetchGithubName(login: string, token?: string): Promise<string | undefined> {
-  const response = await fetch(`https://api.github.com/users/${encodeURIComponent(login)}`, {
-    headers: { accept: 'application/vnd.github+json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
-  }).catch(() => null)
-  if (!response?.ok) return undefined
-  const { name } = (await response.json()) as { name?: string | null }
-  return name?.trim() || undefined
+  try {
+    const response = await fetch(`https://api.github.com/users/${encodeURIComponent(login)}`, {
+      headers: { accept: 'application/vnd.github+json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    })
+    if (!response.ok) return undefined
+    const { name } = (await response.json()) as { name?: string | null }
+    return name?.trim() || undefined
+  } catch {
+    return undefined
+  }
 }
 
 export interface TranslationFileStatus {

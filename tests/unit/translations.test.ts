@@ -53,12 +53,23 @@ describe('translationCredits', () => {
     expect(people.map((p) => p.did)).toEqual(['did:plc:a', 'did:plc:b', undefined])
   })
 
-  it('shows the credited name, then the GitHub name', async () => {
+  it('uses a GitHub display name only with opt-in and prefers a custom name', async () => {
     const { creditName, translationCredits } = await import('~/utils/translations')
     const [alice, bob] = translationCredits()
     expect(creditName(alice!)).toBe('Alice')
-    expect(creditName(bob!)).toBe('Bob Builder')
-    expect(creditName({ github: 'carol', languages: [], files: 0, since: '' })).toBeUndefined()
+    expect(creditName(bob!)).toBeUndefined()
+
+    status.value['garden/es'] = {
+      checks: [
+        check('alice', { githubName: 'Alice GitHub', showGithubName: true }),
+        check('bob', { githubName: 'Bob Builder', showGithubName: true }),
+      ],
+      pending: 0,
+      total: 8,
+    }
+    const optedIn = translationCredits()
+    expect(creditName(optedIn[0]!)).toBe('Alice')
+    expect(creditName(optedIn[1]!)).toBe('Bob Builder')
   })
 })
 
