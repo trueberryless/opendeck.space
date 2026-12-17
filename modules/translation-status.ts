@@ -10,7 +10,7 @@ import {
   type TranslationFileStatus,
   type TranslationVerification,
   verificationPath,
-} from '../shared/translations'
+} from '../shared/translations.ts'
 
 const ID = 'virtual:translation-status'
 const RESOLVED_ID = `\0${ID}`

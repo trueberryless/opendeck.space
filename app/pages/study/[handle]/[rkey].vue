@@ -19,7 +19,7 @@ import type { Tier } from '~/utils/tiers'
 definePageMeta({ middleware: 'auth', fill: true, inlineSync: true })
 
 const { t, locale } = useI18n()
-const route = useRoute()
+const route = useRoute('study-handle-rkey')
 const authUser = useAuthUser()
 const decks = useDecks()
 const study = useStudy()

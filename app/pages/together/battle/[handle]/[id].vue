@@ -4,7 +4,7 @@ import { getBskyProfile, type BskyProfile } from '~/utils/bsky'
 import { isKey } from '~/utils/battle/crypto'
 
 const { t } = useI18n()
-const route = useRoute()
+const route = useRoute('together-battle-handle-id')
 const authUser = useAuthUser()
 const isLoggedIn = useIsLoggedIn()
 const battle = useBattle()

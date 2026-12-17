@@ -6,7 +6,7 @@ import type { ChallengeView, EntryView } from '~/composables/useChallenges'
 
 definePageMeta({ middleware: 'auth' })
 const { t, locale } = useI18n()
-const route = useRoute()
+const route = useRoute('together-challenges-handle-rkey')
 const challenges = useChallenges()
 const motivation = useMotivation()
 const authUser = useAuthUser()

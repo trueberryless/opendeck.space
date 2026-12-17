@@ -12,7 +12,7 @@ import type { Role } from '~~/shared/credits'
 import { creditsFor, type Credit, type CreditStyle } from '~/utils/credits'
 
 const { t } = useI18n()
-const route = useRoute()
+const route = useRoute('profile-handle')
 const authUser = useAuthUser()
 const isLoggedIn = useIsLoggedIn()
 const decks = useDecks()

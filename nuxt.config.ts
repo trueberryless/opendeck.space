@@ -74,8 +74,6 @@ export default defineNuxtConfig({
     },
   },
 
-  future: { compatibilityVersion: 4 },
-
   pwa: {
     registerType: 'prompt',
     client: { registerPlugin: true, installPrompt: 'opendeck-pwa-install-hidden', periodicSyncForUpdates: 0 },

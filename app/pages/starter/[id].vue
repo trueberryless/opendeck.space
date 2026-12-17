@@ -3,7 +3,7 @@ import type { Visibility } from '~/utils/records'
 import { authReady } from '~/composables/useAirspace'
 import { useI18n } from 'vue-i18n'
 
-const route = useRoute()
+const route = useRoute('starter-id')
 const { t, te, locale } = useI18n()
 const authUser = useAuthUser()
 const isLoggedIn = useIsLoggedIn()

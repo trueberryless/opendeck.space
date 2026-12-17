@@ -11,7 +11,7 @@ import { getBskyProfile, resolveDid, type BskyProfile } from '~/utils/bsky'
 import { directionKey, isDue } from '~/utils/fsrs'
 
 const { t } = useI18n()
-const route = useRoute()
+const route = useRoute('decks-handle-rkey')
 const toast = useToast()
 const authUser = useAuthUser()
 const isLoggedIn = useIsLoggedIn()

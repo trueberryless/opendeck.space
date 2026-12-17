@@ -2,11 +2,21 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 type Headers = Record<string, string>
 
+const h3 = vi.hoisted(() => ({
+  headers: {} as Record<string, string>,
+  set: (() => {}) as (...args: unknown[]) => void,
+}))
+
+vi.mock('nitro/h3', () => ({
+  defineEventHandler: (fn: unknown) => fn,
+  getRequestHeader: (_: unknown, name: string) => h3.headers[name],
+  setResponseHeaders: (...args: unknown[]) => h3.set(...args),
+}))
+
 async function metadata(headers: Headers) {
   const set = vi.fn()
-  vi.stubGlobal('defineEventHandler', (fn: unknown) => fn)
-  vi.stubGlobal('getRequestHeader', (_: unknown, name: string) => headers[name])
-  vi.stubGlobal('setResponseHeaders', set)
+  h3.headers = headers
+  h3.set = set
   const handler = (await import('../../server/routes/oauth-client-metadata.json.get')).default as (e: unknown) => any
   return { body: handler({}), set }
 }

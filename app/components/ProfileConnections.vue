@@ -8,7 +8,7 @@ const props = defineProps<{ kind: 'followers' | 'following' }>()
 const PAGE_SIZE = 50
 
 const { t } = useI18n()
-const route = useRoute()
+const route = useRoute<'profile-handle-followers' | 'profile-handle-following'>()
 const authUser = useAuthUser()
 const social = useSocial()
 
