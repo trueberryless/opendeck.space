@@ -130,7 +130,6 @@
     "helpTitle": "Puhutko jotakin näistä kielistä?",
     "helpBody": "Voit auttaa kirjoittamatta koodia. Käy käännös läpi teksti kerrallaan englanninkielisen alkuperäisen rinnalla, korjaa oudolta kuulostavat kohdat ja hyväksy se. Mainitsemme sinut täällä nimeltä.",
     "reviewAction": "Tarkista käännös",
-    "dashboardAction": "Näytä puuttuva ja vanhentunut teksti",
     "guideAction": "Osallistumisopas",
     "banner": "Tämä käännös on luonnosteltu tekoälyllä, eikä äidinkielinen puhuja ole vielä tarkistanut sitä.",
     "bannerPartial": "Osa tämän kielen teksteistä on uusia tai muuttuneita, eikä äidinkielinen puhuja ole vielä tarkistanut niitä.",

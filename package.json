@@ -15,8 +15,6 @@
     "i18n:check": "node scripts/check-i18n.ts",
     "translations:check": "node scripts/check-verifications.ts",
     "credits:check": "node scripts/check-credits.ts",
-    "lunaria:build": "lunaria build",
-    "lunaria:preview": "lunaria preview --port 4321",
     "typecheck": "nuxt typecheck && tsc -p netlify",
     "check:all": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm knip && pnpm i18n:check && pnpm translations:check && pnpm credits:check && pnpm test:coverage",
     "lexicons:build": "node scripts/build-lexicons.ts",
@@ -56,7 +54,6 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
     "@iconify-json/lucide": "^1.2.134",
-    "@lunariajs/core": "^0.2.0",
     "@netlify/functions": "^6.0.0",
     "@nuxt/test-utils": "^4.3.2",
     "@playwright/test": "^1.63.0",

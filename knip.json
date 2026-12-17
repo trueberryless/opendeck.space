@@ -3,7 +3,6 @@
   "entry": [
     "public/sw-push.js",
     "netlify/functions/*.mts",
-    "lunaria.config.ts",
     "tests/**/*.test.ts",
     "tests/e2e/**/*.spec.ts",
     "tests/*/setup.ts"

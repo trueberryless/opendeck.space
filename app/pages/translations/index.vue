@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { DASHBOARD_URL, REPO_URL, SOURCE_LANGUAGE } from '~~/shared/translations'
+import { REPO_URL, SOURCE_LANGUAGE } from '~~/shared/translations'
 
 const { t, te } = useI18n()
 const { current } = useLocale()
@@ -87,21 +87,12 @@ const linkClass = 'text-(--accent) underline underline-offset-4 hover:opacity-80
       <div class="flex flex-wrap gap-2">
         <UButton :to="reviewLink" icon="i-lucide-badge-check" :label="$t('translations.reviewAction')" size="sm" />
         <UButton
-          :to="DASHBOARD_URL"
-          target="_blank"
-          icon="i-lucide-chart-bar"
-          :label="$t('translations.dashboardAction')"
-          color="neutral"
-          variant="subtle"
-          size="sm"
-        />
-        <UButton
           :to="guideUrl"
           target="_blank"
           icon="i-lucide-book-open"
           :label="$t('translations.guideAction')"
           color="neutral"
-          variant="ghost"
+          variant="subtle"
           size="sm"
         />
       </div>

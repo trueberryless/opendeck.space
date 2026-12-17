@@ -1,7 +1,6 @@
 export const REPO = 'trueberryless/opendeck.space'
 export const REPO_URL = `https://github.com/${REPO}`
-export const SITE_URL = 'https://opendeck.space'
-export const DASHBOARD_URL = 'https://i18n.opendeck.space'
+const SITE_URL = 'https://opendeck.space'
 export const REVIEW_PATH = '/translations/review'
 export const SOURCE_LANGUAGE = 'en'
 

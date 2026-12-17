@@ -48,7 +48,7 @@ Most translations, of both the interface and the starter packs, were first draft
 
 Open the [review page](https://opendeck.space/translations/review), pick your language and what to review (a part of the interface, such as Settings, or a starter pack), and read it string by string next to English. Fix anything that sounds wrong right there. Each section has to stay on screen for a moment before you can confirm it, and once every section is confirmed you can approve the file. The Approve button opens a prefilled [🌐 Translation review](https://github.com/trueberryless/opendeck.space/issues/new?template=2_translation_check.yaml) issue, and Only send my changes opens a [✏️ Translation fix](https://github.com/trueberryless/opendeck.space/issues/new?template=3_translation_fix.yaml) issue that suggests your fixes without approving the file. Your progress is saved in the browser, so you can take breaks. If someone has checked the file before, the review page opens on only the strings that are new or changed since then, and you can still switch to the whole file.
 
-The [translation dashboard](https://i18n.opendeck.space) (built with [Lunaria](https://lunaria.dev)) lists every language with its missing and outdated keys. A file can be complete and still be an unchecked AI draft, which is why checks are tracked separately and credited on [opendeck.space/translations](https://opendeck.space/translations).
+[opendeck.space/translations](https://opendeck.space/translations) shows which languages have been checked and credits everyone who checked them. `pnpm i18n:check` already makes sure no language is missing a key, so a complete file can still be an unchecked AI draft.
 
 ### For maintainers
 
@@ -58,8 +58,6 @@ The [translation dashboard](https://i18n.opendeck.space) (built with [Lunaria](h
 - A starter pack shows a verified badge once every language it is available in has been checked, and the pack page shows which of the two chosen languages are checked. There is no flag to keep in sync.
 - When a checked file changes later, only the strings whose English text or translation changed, and new strings, need another review. The app shows the file as "New or changed" instead of "Checked" until someone approves them, and earlier reviewers keep their credit. See [`app/data/verifications`](app/data/verifications/README.md) for how the fingerprints work.
 - `pnpm translations:check` makes sure every file in `app/data/verifications` belongs to an existing translation and is well formed.
-- In Lunaria, a translation counts as outdated when English changed in a later commit than the translation. Commits that change English without needing new translations (typo fixes, formatting) can include `lunaria-ignore` or `fix typo` in the message, or a `@lunaria-ignore:<path>` line in the body. Preview the dashboard locally with `pnpm lunaria:build && pnpm lunaria:preview`, which serves it on port 4321 so it doesn't clash with the app on port 3000.
-- Netlify builds the dashboard with `pnpm lunaria:build` and serves `dist/lunaria` at `i18n.opendeck.space`.
 
 ## Publishing lexicons
 

@@ -130,7 +130,6 @@
     "helpTitle": "Speak one of these languages?",
     "helpBody": "You can help without writing any code. Go through a translation string by string next to the English original, fix what sounds wrong and approve it. We'll credit you here by name.",
     "reviewAction": "Review a translation",
-    "dashboardAction": "See missing and outdated text",
     "guideAction": "Contributing guide",
     "banner": "This translation was drafted with AI and hasn't been checked by a native speaker yet.",
     "bannerPartial": "Some text in this language is new or has changed and hasn't been checked by a native speaker yet.",

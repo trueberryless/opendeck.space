@@ -130,7 +130,6 @@
     "helpTitle": "Vous parlez l'une de ces langues ?",
     "helpBody": "Vous pouvez aider sans écrire de code. Parcourez une traduction texte par texte à côté de l’original anglais, corrigez ce qui sonne faux et validez-la. Nous vous citerons ici par votre nom.",
     "reviewAction": "Relire une traduction",
-    "dashboardAction": "Voir les textes manquants ou obsolètes",
     "guideAction": "Guide de contribution",
     "banner": "Cette traduction a été rédigée avec l'IA et n'a pas encore été vérifiée par une personne de langue maternelle.",
     "bannerPartial": "Certains textes dans cette langue sont nouveaux ou ont changé et n’ont pas encore été vérifiés par un locuteur natif.",

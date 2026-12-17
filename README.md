@@ -26,7 +26,7 @@ Learn languages with spaced-repetition flashcards you own.
 
 ## Translations
 
-OpenDeck is available in 40 languages. The English text is written by hand; the other languages, both the interface and the [starter packs](app/data/starter-packs), were first drafted with AI and are being checked by native speakers one by one. See which ones are done, missing or outdated on the [translation dashboard](https://i18n.opendeck.space) and on [opendeck.space/translations](https://opendeck.space/translations).
+OpenDeck is available in 40 languages. The English text is written by hand; the other languages, both the interface and the [starter packs](app/data/starter-packs), were first drafted with AI and are being checked by native speakers one by one. See which ones are done on [opendeck.space/translations](https://opendeck.space/translations).
 
 **Speak one of these languages?** You can help without writing code: [review a translation](https://opendeck.space/translations/review) string by string next to English, fix what sounds wrong and approve it. Everyone who checks a language is credited by name. See [Checking translations](CONTRIBUTING.md#checking-translations) for details.
 
