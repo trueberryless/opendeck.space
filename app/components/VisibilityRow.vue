@@ -30,7 +30,7 @@ const ICONS: Record<ShowTo, string> = {
         <p v-if="description" :id="`${id}-description`" class="text-muted text-sm">{{ description }}</p>
       </div>
       <div
-        class="flex shrink-0 flex-wrap gap-1"
+        class="flex max-w-full shrink-0 flex-wrap gap-1"
         role="group"
         :aria-labelledby="id"
         :aria-describedby="description ? `${id}-description` : undefined"
