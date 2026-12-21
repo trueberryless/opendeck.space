@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "显示你的角色徽章，并用角色风格装饰整个个人资料。",
       "badges": "只在名字下方显示角色徽章。"
-    }
+    },
+    "general": "通用",
+    "sections": "设置分区",
+    "accentHint": "选择你喜欢的任何颜色。OpenDeck 会调整色调，让文字在浅色和深色模式下都清晰易读。",
+    "accentField": "色相和浓度",
+    "accentValue": "色相 {hue}°，浓度 {intensity}%",
+    "hexColor": "十六进制代码",
+    "showShortcuts": "查看列表"
   },
   "showTo": {
     "nobody": "隐藏",

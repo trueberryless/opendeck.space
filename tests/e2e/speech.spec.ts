@@ -68,7 +68,7 @@ test.describe('reading cards aloud', () => {
 
   test('lets the learner pick and test a voice for each deck language', async ({ page, signInWith, studyPage }) => {
     await signInWith({ decks: [SPANISH] })
-    await page.goto('/settings')
+    await page.goto('/settings?tab=studying')
     await expect(page.getByRole('heading', { level: 2, name: 'Read aloud' })).toBeVisible()
     await expect(page.getByText('Read aloud automatically')).toBeVisible()
     await expect(page.getByText('Speed', { exact: true })).toBeVisible()
@@ -100,6 +100,6 @@ test('hides the buttons when the device has no voice for the language', async ({
   await expect(studyPage.card('hola')).toBeVisible()
   await expect(page.getByRole('button', { name: /^Read aloud/ })).toHaveCount(0)
 
-  await page.goto('/settings')
+  await page.goto('/settings?tab=studying')
   await expect(page.getByText('This device has no voice for Spanish')).toBeVisible()
 })

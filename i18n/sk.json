@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "Odznaky tvojich rolí a profil orámovaný a ozdobený v ich štýle.",
       "badges": "Len odznaky rolí pod tvojím menom."
-    }
+    },
+    "general": "Všeobecné",
+    "sections": "Časti nastavení",
+    "accentHint": "Vyber si ľubovoľnú farbu. OpenDeck upraví jej odtieň, aby bol text dobre čitateľný v svetlom aj tmavom režime.",
+    "accentField": "Odtieň a sýtosť",
+    "accentValue": "Odtieň {hue}°, sýtosť {intensity} %",
+    "hexColor": "Hex kód",
+    "showShortcuts": "Zobraziť zoznam"
   },
   "showTo": {
     "nobody": "Skryté",

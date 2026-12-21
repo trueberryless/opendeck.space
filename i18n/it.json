@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "I badge dei tuoi ruoli, con il profilo incorniciato e decorato nel loro stile.",
       "badges": "Solo i badge dei tuoi ruoli sotto il nome."
-    }
+    },
+    "general": "Generali",
+    "sections": "Sezioni delle impostazioni",
+    "accentHint": "Scegli il colore che preferisci. OpenDeck ne regola la tonalità così il testo resta leggibile in modalità chiara e scura.",
+    "accentField": "Tonalità e intensità",
+    "accentValue": "Tonalità {hue}°, intensità {intensity}%",
+    "hexColor": "Codice hex",
+    "showShortcuts": "Mostra elenco"
   },
   "showTo": {
     "nobody": "Nascosto",

@@ -16,6 +16,7 @@
 @import './roles/badge.css' layer(app.roles);
 @import './roles/ornament.css' layer(app.roles);
 @import './pages/welcome.css' layer(app.pages);
+@import './settings.css' layer(components);
 @import './a11y.css' layer(app.a11y);
 
 @theme static {

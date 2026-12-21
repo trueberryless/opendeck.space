@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "شارات أدوارك، مع ملف شخصي مؤطَّر ومزيَّن بأسلوبها.",
       "badges": "شارات أدوارك فقط تحت اسمك."
-    }
+    },
+    "general": "عام",
+    "sections": "أقسام الإعدادات",
+    "accentHint": "اختر أي لون تحبه. يضبط OpenDeck درجته لتبقى النصوص سهلة القراءة في الوضعين الفاتح والداكن.",
+    "accentField": "الصبغة والشدة",
+    "accentValue": "الصبغة {hue}°، الشدة {intensity}%",
+    "hexColor": "رمز Hex",
+    "showShortcuts": "عرض القائمة"
   },
   "showTo": {
     "nobody": "مخفي",

@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "Ang mga badge ng papel mo, kasama ang profile na naka-frame at pinalamutian sa estilo nila.",
       "badges": "Ang mga badge lang ng papel mo sa ilalim ng pangalan mo."
-    }
+    },
+    "general": "Pangkalahatan",
+    "sections": "Mga bahagi ng settings",
+    "accentHint": "Pumili ng kahit anong kulay na gusto mo. Inaayos ng OpenDeck ang shade nito para madaling mabasa ang text sa light at dark mode.",
+    "accentField": "Hue at tingkad",
+    "accentValue": "Hue {hue}°, tingkad {intensity}%",
+    "hexColor": "Hex code",
+    "showShortcuts": "Ipakita ang listahan"
   },
   "showTo": {
     "nobody": "Nakatago",

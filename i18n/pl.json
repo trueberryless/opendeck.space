@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "Odznaki Twoich ról oraz profil obramowany i ozdobiony w ich stylu.",
       "badges": "Tylko odznaki ról pod Twoją nazwą."
-    }
+    },
+    "general": "Ogólne",
+    "sections": "Sekcje ustawień",
+    "accentHint": "Wybierz dowolny kolor. OpenDeck dopasuje jego odcień, aby tekst był czytelny w trybie jasnym i ciemnym.",
+    "accentField": "Odcień i intensywność",
+    "accentValue": "Odcień {hue}°, intensywność {intensity}%",
+    "hexColor": "Kod hex",
+    "showShortcuts": "Pokaż listę"
   },
   "showTo": {
     "nobody": "Ukryte",

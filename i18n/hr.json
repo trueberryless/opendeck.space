@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "Značke tvojih uloga, s profilom uokvirenim i ukrašenim u njihovu stilu.",
       "badges": "Samo značke uloga ispod tvojeg imena."
-    }
+    },
+    "general": "Općenito",
+    "sections": "Odjeljci postavki",
+    "accentHint": "Odaberi bilo koju boju. OpenDeck prilagođava njezinu nijansu kako bi tekst bio lako čitljiv u svijetlom i tamnom načinu.",
+    "accentField": "Nijansa i intenzitet",
+    "accentValue": "Nijansa {hue}°, intenzitet {intensity} %",
+    "hexColor": "Hex kôd",
+    "showShortcuts": "Prikaži popis"
   },
   "showTo": {
     "nobody": "Skriveno",

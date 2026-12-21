@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "A szerepeid jelvényei, a profilod pedig az ő stílusukban keretezve és díszítve.",
       "badges": "Csak a szerepeid jelvényei a neved alatt."
-    }
+    },
+    "general": "Általános",
+    "sections": "Beállítási részek",
+    "accentHint": "Válassz bármilyen színt. Az OpenDeck úgy állítja be az árnyalatát, hogy a szöveg világos és sötét módban is jól olvasható legyen.",
+    "accentField": "Színárnyalat és intenzitás",
+    "accentValue": "Színárnyalat {hue}°, intenzitás {intensity}%",
+    "hexColor": "Hex kód",
+    "showShortcuts": "Lista megjelenítése"
   },
   "showTo": {
     "nobody": "Rejtett",

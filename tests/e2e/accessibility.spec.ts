@@ -33,7 +33,18 @@ test.describe('accessibility when signed in', () => {
     await signInWith({ decks: [SPANISH, GERMAN] })
   })
 
-  for (const path of ['/', '/study', '/decks/me.test/deck1', '/settings', '/profile', '/import']) {
+  for (const path of [
+    '/',
+    '/study',
+    '/decks/me.test/deck1',
+    '/settings',
+    '/settings?tab=studying',
+    '/settings?tab=appearance',
+    '/settings?tab=profile',
+    '/settings?tab=account',
+    '/profile',
+    '/import',
+  ]) {
     test(`${path} has no serious violations`, async ({ page }) => {
       await page.goto(path)
       await expect(page.getByRole('main')).toBeVisible()

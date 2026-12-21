@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "Rollemerkene dine, med profilen innrammet og pyntet i deres stil.",
       "badges": "Bare rollemerkene dine under navnet ditt."
-    }
+    },
+    "general": "Generelt",
+    "sections": "Deler av innstillingene",
+    "accentHint": "Velg hvilken farge du vil. OpenDeck justerer nyansen slik at teksten er lett å lese i lys og mørk modus.",
+    "accentField": "Fargetone og intensitet",
+    "accentValue": "Fargetone {hue}°, intensitet {intensity} %",
+    "hexColor": "Hex-kode",
+    "showShortcuts": "Vis liste"
   },
   "showTo": {
     "nobody": "Skjult",

@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "Deine Rollen-Abzeichen, dazu ein Profil im Design deiner Rolle.",
       "badges": "Nur deine Rollen-Abzeichen unter deinem Namen."
-    }
+    },
+    "general": "Allgemein",
+    "sections": "Bereiche der Einstellungen",
+    "accentHint": "Wähle eine beliebige Farbe. OpenDeck passt den Farbton an, damit Text im hellen und dunklen Modus gut lesbar bleibt.",
+    "accentField": "Farbton und Intensität",
+    "accentValue": "Farbton {hue}°, Intensität {intensity} %",
+    "hexColor": "Hex-Code",
+    "showShortcuts": "Liste anzeigen"
   },
   "showTo": {
     "nobody": "Ausgeblendet",

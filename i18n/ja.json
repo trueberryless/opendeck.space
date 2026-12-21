@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "役割バッジを表示し、プロフィールをその役割のスタイルで縁取り、飾ります。",
       "badges": "名前の下に役割バッジを表示するだけです。"
-    }
+    },
+    "general": "一般",
+    "sections": "設定のセクション",
+    "accentHint": "好きな色を選んでください。ライトモードでもダークモードでも文字が読みやすいように、OpenDeck が色合いを調整します。",
+    "accentField": "色相と鮮やかさ",
+    "accentValue": "色相 {hue}°、鮮やかさ {intensity}%",
+    "hexColor": "16 進コード",
+    "showShortcuts": "一覧を表示"
   },
   "showTo": {
     "nobody": "非表示",

@@ -43,5 +43,9 @@ export function useAccent() {
     setAccent(cached || accent.value, false)
   }
 
-  return { accent, setAccent, restoreAccent }
+  function previewAccent(value: string | null) {
+    apply(value ?? accent.value)
+  }
+
+  return { accent, previewAccent, setAccent, restoreAccent }
 }

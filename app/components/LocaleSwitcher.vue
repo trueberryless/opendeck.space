@@ -17,10 +17,10 @@ const activeName = computed(() => locales.find((l) => l.code === current.value)?
   <UDropdownMenu :items="items" :content="{ align: 'end' }">
     <UButton
       color="neutral"
-      variant="ghost"
+      variant="subtle"
       icon="i-lucide-languages"
+      trailing-icon="i-lucide-chevron-down"
       :label="activeName"
-      size="sm"
       :aria-label="`${$t('language.change')}: ${activeName}`"
     />
   </UDropdownMenu>

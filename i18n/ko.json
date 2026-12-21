@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "역할 배지와 함께 프로필을 그 역할의 스타일로 꾸밉니다.",
       "badges": "이름 아래에 역할 배지만 표시합니다."
-    }
+    },
+    "general": "일반",
+    "sections": "설정 섹션",
+    "accentHint": "원하는 색을 골라 보세요. 라이트 모드와 다크 모드에서 글자가 잘 읽히도록 OpenDeck이 색조를 맞춰 줍니다.",
+    "accentField": "색조와 선명도",
+    "accentValue": "색조 {hue}°, 선명도 {intensity}%",
+    "hexColor": "Hex 코드",
+    "showShortcuts": "목록 보기"
   },
   "showTo": {
     "nobody": "숨김",

@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "Rol rozetlerin ve onların tarzında çerçevelenip süslenmiş profilin.",
       "badges": "Adının altında yalnızca rol rozetlerin."
-    }
+    },
+    "general": "Genel",
+    "sections": "Ayar bölümleri",
+    "accentHint": "İstediğin rengi seç. OpenDeck tonunu, metin açık ve koyu modda kolayca okunacak şekilde ayarlar.",
+    "accentField": "Renk tonu ve yoğunluk",
+    "accentValue": "Renk tonu {hue}°, yoğunluk %{intensity}",
+    "hexColor": "Hex kodu",
+    "showShortcuts": "Listeyi göster"
   },
   "showTo": {
     "nobody": "Gizli",

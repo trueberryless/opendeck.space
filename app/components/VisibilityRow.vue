@@ -23,7 +23,7 @@ const ICONS: Record<ShowTo, string> = {
 </script>
 
 <template>
-  <div class="border-default space-y-3 rounded-lg border p-4">
+  <div class="space-y-3 p-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="min-w-0 flex-1 basis-60">
         <p :id="id" class="font-medium">{{ title }}</p>

@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "Les insígnies dels teus rols, amb el perfil emmarcat i decorat al seu estil.",
       "badges": "Només les insígnies dels teus rols sota el nom."
-    }
+    },
+    "general": "General",
+    "sections": "Seccions de la configuració",
+    "accentHint": "Tria el color que vulguis. OpenDeck n’ajusta el to perquè el text es llegeixi bé en mode clar i fosc.",
+    "accentField": "To i intensitat",
+    "accentValue": "To {hue}°, intensitat {intensity}%",
+    "hexColor": "Codi hex",
+    "showShortcuts": "Mostra la llista"
   },
   "showTo": {
     "nobody": "Amagat",

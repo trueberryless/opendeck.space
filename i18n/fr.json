@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "Vos badges de rôle, avec votre profil encadré et décoré dans leur style.",
       "badges": "Juste vos badges de rôle sous votre nom."
-    }
+    },
+    "general": "Général",
+    "sections": "Sections des réglages",
+    "accentHint": "Choisissez la couleur que vous voulez. OpenDeck ajuste sa nuance pour que le texte reste lisible en mode clair et sombre.",
+    "accentField": "Teinte et intensité",
+    "accentValue": "Teinte {hue}°, intensité {intensity} %",
+    "hexColor": "Code hex",
+    "showShortcuts": "Afficher la liste"
   },
   "showTo": {
     "nobody": "Masqué",

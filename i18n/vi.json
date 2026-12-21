@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "Huy hiệu vai trò của bạn, kèm hồ sơ được đóng khung và trang trí theo phong cách của chúng.",
       "badges": "Chỉ huy hiệu vai trò bên dưới tên bạn."
-    }
+    },
+    "general": "Chung",
+    "sections": "Các mục cài đặt",
+    "accentHint": "Chọn bất kỳ màu nào bạn thích. OpenDeck điều chỉnh sắc độ để chữ luôn dễ đọc ở chế độ sáng và tối.",
+    "accentField": "Sắc màu và độ đậm",
+    "accentValue": "Sắc màu {hue}°, độ đậm {intensity}%",
+    "hexColor": "Mã hex",
+    "showShortcuts": "Xem danh sách"
   },
   "showTo": {
     "nobody": "Ẩn",

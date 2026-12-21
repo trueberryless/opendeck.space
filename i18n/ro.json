@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "Insignele rolurilor tale, cu profilul încadrat și decorat în stilul lor.",
       "badges": "Doar insignele rolurilor sub numele tău."
-    }
+    },
+    "general": "General",
+    "sections": "Secțiuni ale setărilor",
+    "accentHint": "Alege orice culoare îți place. OpenDeck îi ajustează nuanța ca textul să rămână ușor de citit în modul luminos și întunecat.",
+    "accentField": "Nuanță și intensitate",
+    "accentValue": "Nuanță {hue}°, intensitate {intensity}%",
+    "hexColor": "Cod hex",
+    "showShortcuts": "Arată lista"
   },
   "showTo": {
     "nobody": "Ascuns",

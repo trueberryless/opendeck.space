@@ -205,21 +205,51 @@ test.describe('profile', () => {
 
 test.describe('settings', () => {
   test('switches the theme', async ({ page, app }) => {
-    await page.goto('/settings')
-    const theme = page
-      .getByRole('main')
-      .getByRole('radio', { name: 'Dark' })
-      .or(page.getByRole('main').getByRole('button', { name: 'Dark' }))
-      .first()
-    await theme.click()
+    await page.goto('/settings?tab=appearance')
+    const themes = page.getByRole('radiogroup', { name: 'Theme' })
+    await themes.getByRole('radio', { name: 'Dark' }).check({ force: true })
     await expect.poll(() => app.isDark()).toBe(true)
-    await page
-      .getByRole('main')
-      .getByRole('radio', { name: 'Light' })
-      .or(page.getByRole('main').getByRole('button', { name: 'Light' }))
-      .first()
-      .click()
+    await themes.getByRole('radio', { name: 'Light' }).check({ force: true })
     await expect.poll(() => app.isDark()).toBe(false)
+  })
+
+  test('finds every setting in its tab and keeps the tab on reload', async ({ page }) => {
+    await page.goto('/settings')
+    const tabs = page.getByRole('tablist', { name: 'Settings sections' })
+    await expect(tabs.getByRole('tab', { name: 'General' })).toHaveAttribute('aria-selected', 'true')
+    await tabs.getByRole('tab', { name: 'Profile' }).click()
+    await expect(page).toHaveURL(/\/settings\?tab=profile$/)
+    await expect(page.getByRole('heading', { level: 2, name: 'Privacy' })).toBeVisible()
+    await page.keyboard.press('ArrowDown')
+    await expect(tabs.getByRole('tab', { name: 'Account' })).toBeFocused()
+    await expect(page.getByRole('heading', { level: 2, name: 'Danger zone' })).toBeVisible()
+    await page.reload()
+    await expect(tabs.getByRole('tab', { name: 'Account' })).toHaveAttribute('aria-selected', 'true')
+  })
+
+  test('picks an accent color from the field and keeps it', async ({ page }) => {
+    await page.goto('/settings?tab=appearance')
+    const hex = page.getByRole('textbox', { name: 'Hex code' })
+    await expect(hex).toHaveValue('#3b82f6')
+    const box = (await page.locator('.accent-field').boundingBox())!
+    await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width * 0.05, box.y + box.height * 0.2, { steps: 5 })
+    await page.mouse.up()
+    await expect(hex).not.toHaveValue('#3b82f6')
+    const picked = await hex.inputValue()
+    await page.reload()
+    await expect(hex).toHaveValue(picked)
+  })
+
+  test('fits a phone in every tab', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 })
+    for (const tab of ['general', 'studying', 'appearance', 'profile', 'account']) {
+      await page.goto(`/settings?tab=${tab}`)
+      await expect(page.getByRole('tabpanel')).toBeVisible()
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+      expect(overflow).toBeLessThanOrEqual(0)
+    }
   })
 
   test('changes the interface language and keeps it after a reload', async ({ page }) => {

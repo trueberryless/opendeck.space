@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "Je rolbadges, met je profiel omlijst en versierd in hun stijl.",
       "badges": "Alleen je rolbadges onder je naam."
-    }
+    },
+    "general": "Algemeen",
+    "sections": "Onderdelen van de instellingen",
+    "accentHint": "Kies elke kleur die je wilt. OpenDeck past de tint aan zodat tekst goed leesbaar blijft in lichte en donkere modus.",
+    "accentField": "Tint en intensiteit",
+    "accentValue": "Tint {hue}°, intensiteit {intensity}%",
+    "hexColor": "Hexcode",
+    "showShortcuts": "Lijst tonen"
   },
   "showTo": {
     "nobody": "Verborgen",

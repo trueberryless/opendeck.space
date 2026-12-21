@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "Lencana peranmu, dengan profil berbingkai dan berhias sesuai gayanya.",
       "badges": "Hanya lencana peranmu di bawah namamu."
-    }
+    },
+    "general": "Umum",
+    "sections": "Bagian pengaturan",
+    "accentHint": "Pilih warna apa saja yang kamu suka. OpenDeck menyesuaikan nuansanya agar teks tetap mudah dibaca di mode terang dan gelap.",
+    "accentField": "Rona dan intensitas",
+    "accentValue": "Rona {hue}°, intensitas {intensity}%",
+    "hexColor": "Kode hex",
+    "showShortcuts": "Lihat daftar"
   },
   "showTo": {
     "nobody": "Tersembunyi",

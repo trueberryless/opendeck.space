@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "Roolimerkkisi ja profiilisi kehystettynä ja koristeltuna niiden tyyliin.",
       "badges": "Vain roolimerkkisi nimesi alla."
-    }
+    },
+    "general": "Yleiset",
+    "sections": "Asetusten osiot",
+    "accentHint": "Valitse mikä tahansa väri. OpenDeck säätää sävyä niin, että teksti on helppo lukea vaaleassa ja tummassa tilassa.",
+    "accentField": "Sävy ja voimakkuus",
+    "accentValue": "Sävy {hue}°, voimakkuus {intensity} %",
+    "hexColor": "Hex-koodi",
+    "showShortcuts": "Näytä lista"
   },
   "showTo": {
     "nobody": "Piilotettu",

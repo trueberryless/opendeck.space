@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "Tus insignias de rol, con tu perfil enmarcado y decorado a su estilo.",
       "badges": "Solo tus insignias de rol debajo de tu nombre."
-    }
+    },
+    "general": "General",
+    "sections": "Secciones de los ajustes",
+    "accentHint": "Elige el color que quieras. OpenDeck ajusta su tono para que el texto se lea bien en modo claro y oscuro.",
+    "accentField": "Tono e intensidad",
+    "accentValue": "Tono {hue}°, intensidad {intensity} %",
+    "hexColor": "Código hex",
+    "showShortcuts": "Ver lista"
   },
   "showTo": {
     "nobody": "Oculto",

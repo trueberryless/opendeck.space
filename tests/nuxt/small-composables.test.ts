@@ -1,5 +1,6 @@
 import { mockNuxtImport } from '@nuxt/test-utils/runtime'
 import { describe, expect, it, vi } from 'vitest'
+import { ACCENT_PRESETS } from '~/composables/useAccent'
 import { isScopeError } from '~/composables/useReauth'
 import { canNotify, requestNotificationPermission, showNotification } from '~/utils/notifications'
 import { inSetup } from '../support/nuxt'
@@ -246,5 +247,64 @@ describe('notifications', () => {
     stubNavigator({ serviceWorker: { getRegistration: async () => Promise.reject(new Error('x')) } })
     await showNotification('Hello')
     expect(console.error).toHaveBeenCalled()
+  })
+})
+
+describe('useAccent', () => {
+  it('applies the accessible variants and remembers the choice', async () => {
+    const { accent, setAccent } = await inSetup(() => useAccent())
+    setAccent(ACCENT_PRESETS[1].value)
+    expect(accent.value).toBe(ACCENT_PRESETS[1].value)
+    expect(localStorage.getItem('opendeck-accent')).toBe(ACCENT_PRESETS[1].value)
+    const style = document.documentElement.style
+    expect(style.getPropertyValue('--accent-light')).toMatch(/^#[0-9a-f]{6}$/)
+    expect(style.getPropertyValue('--accent-dark')).toMatch(/^#[0-9a-f]{6}$/)
+  })
+
+  it('previews a color without keeping it and goes back to the chosen one', async () => {
+    const { accent, previewAccent, setAccent } = await inSetup(() => useAccent())
+    const style = document.documentElement.style
+    setAccent('#3b82f6')
+    const chosen = style.getPropertyValue('--accent-light')
+    previewAccent('#f43f5e')
+    expect(style.getPropertyValue('--accent-light')).not.toBe(chosen)
+    expect(accent.value).toBe('#3b82f6')
+    expect(localStorage.getItem('opendeck-accent')).toBe('#3b82f6')
+    previewAccent(null)
+    expect(style.getPropertyValue('--accent-light')).toBe(chosen)
+  })
+
+  it('does not persist when asked not to and ignores invalid colors', async () => {
+    const { setAccent } = await inSetup(() => useAccent())
+    const style = document.documentElement.style
+    style.removeProperty('--accent-light')
+    setAccent('#10b981', false)
+    expect(localStorage.getItem('opendeck-accent')).toBeNull()
+    const applied = style.getPropertyValue('--accent-light')
+    setAccent('not-a-color', false)
+    expect(style.getPropertyValue('--accent-light')).toBe(applied)
+  })
+
+  it('restores the stored accent and falls back to the current one', async () => {
+    localStorage.setItem('opendeck-accent', '#f43f5e')
+    const { accent, restoreAccent } = await inSetup(() => useAccent())
+    restoreAccent()
+    expect(accent.value).toBe('#f43f5e')
+    localStorage.removeItem('opendeck-accent')
+    restoreAccent()
+    expect(accent.value).toBe('#f43f5e')
+  })
+
+  it('survives unavailable storage', async () => {
+    const { accent, setAccent, restoreAccent } = await inSetup(() => useAccent())
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    setAccent('#06b6d4')
+    restoreAccent()
+    expect(accent.value).toBe('#06b6d4')
   })
 })

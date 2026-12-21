@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "תגי התפקידים שלך, עם פרופיל ממוסגר ומעוצב בסגנון שלהם.",
       "badges": "רק תגי התפקידים שלך מתחת לשם."
-    }
+    },
+    "general": "כללי",
+    "sections": "חלקי ההגדרות",
+    "accentHint": "בחרו כל צבע שתרצו. OpenDeck מתאים את הגוון כך שהטקסט יישאר קריא במצב בהיר וכהה.",
+    "accentField": "גוון ועוצמה",
+    "accentValue": "גוון {hue}°, עוצמה {intensity}%",
+    "hexColor": "קוד Hex",
+    "showShortcuts": "הצגת הרשימה"
   },
   "showTo": {
     "nobody": "מוסתר",

@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "Dina rollmärken, med profilen inramad och dekorerad i deras stil.",
       "badges": "Bara dina rollmärken under ditt namn."
-    }
+    },
+    "general": "Allmänt",
+    "sections": "Delar av inställningarna",
+    "accentHint": "Välj vilken färg du vill. OpenDeck justerar nyansen så att texten är lätt att läsa i ljust och mörkt läge.",
+    "accentField": "Färgton och intensitet",
+    "accentValue": "Färgton {hue}°, intensitet {intensity} %",
+    "hexColor": "Hexkod",
+    "showShortcuts": "Visa lista"
   },
   "showTo": {
     "nobody": "Dold",

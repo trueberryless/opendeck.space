@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "Os emblemas dos teus papéis, com o perfil emoldurado e decorado no seu estilo.",
       "badges": "Só os emblemas dos teus papéis por baixo do nome."
-    }
+    },
+    "general": "Geral",
+    "sections": "Secções das definições",
+    "accentHint": "Escolhe a cor que quiseres. O OpenDeck ajusta o tom para que o texto se leia bem no modo claro e escuro.",
+    "accentField": "Tom e intensidade",
+    "accentValue": "Tom {hue}°, intensidade {intensity}%",
+    "hexColor": "Código hex",
+    "showShortcuts": "Mostrar lista"
   },
   "showTo": {
     "nobody": "Oculto",

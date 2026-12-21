@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "Beji za majukumu yako, na wasifu uliopambwa kwa mtindo wake.",
       "badges": "Beji za majukumu yako tu chini ya jina lako."
-    }
+    },
+    "general": "Jumla",
+    "sections": "Sehemu za mipangilio",
+    "accentHint": "Chagua rangi yoyote unayopenda. OpenDeck hurekebisha kivuli chake ili maandishi yasomeke kwa urahisi katika hali ya mwanga na giza.",
+    "accentField": "Rangi na ukolezi",
+    "accentValue": "Rangi {hue}°, ukolezi {intensity}%",
+    "hexColor": "Msimbo wa hex",
+    "showShortcuts": "Onyesha orodha"
   },
   "showTo": {
     "nobody": "Imefichwa",

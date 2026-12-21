@@ -528,7 +528,14 @@
     "creditStyleHints": {
       "theme": "Your role badges, with your profile framed and decorated in their style.",
       "badges": "Just your role badges below your name."
-    }
+    },
+    "general": "General",
+    "sections": "Settings sections",
+    "accentHint": "Pick any color you like. OpenDeck adjusts its shade so text stays easy to read in light and dark mode.",
+    "accentField": "Hue and intensity",
+    "accentValue": "Hue {hue}°, intensity {intensity}%",
+    "hexColor": "Hex code",
+    "showShortcuts": "Show list"
   },
   "showTo": {
     "nobody": "Hidden",
