@@ -51,7 +51,7 @@ async function submit() {
       variant="subtle"
       @click="open = true"
     />
-    <form v-else class="border-default space-y-4 rounded-lg border p-4" @submit.prevent="submit">
+    <form v-else data-draft class="border-default space-y-4 rounded-lg border p-4" @submit.prevent="submit">
       <UFormField :label="$t('challenges.name')" name="title" required>
         <UInput
           v-model="title"

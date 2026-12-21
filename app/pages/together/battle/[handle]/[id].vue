@@ -58,7 +58,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="mx-auto max-w-2xl space-y-6">
+  <div class="mx-auto max-w-2xl space-y-6" :data-draft="inRoom ? '' : undefined">
     <div class="flex items-center gap-2">
       <UButton
         to="/together"

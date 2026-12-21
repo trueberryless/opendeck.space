@@ -54,7 +54,10 @@ async function openRoom() {
 </script>
 
 <template>
-  <div class="border-default flex flex-wrap items-end gap-3 rounded-lg border p-4">
+  <div
+    :data-working="opening ? '' : undefined"
+    class="border-default flex flex-wrap items-end gap-3 rounded-lg border p-4"
+  >
     <USkeleton v-if="loading" class="h-9 w-64" />
     <p v-else-if="list.length === 0" class="text-muted text-sm">{{ $t('battle.noDecks') }}</p>
     <template v-else>

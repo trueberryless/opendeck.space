@@ -34,6 +34,8 @@ export default defineNuxtConfig({
 
   runtimeConfig: { public: { commit: buildCommit() } },
 
+  experimental: { checkOutdatedBuildInterval: false },
+
   colorMode: {
     preference: 'system',
     fallback: 'dark',
@@ -76,7 +78,8 @@ export default defineNuxtConfig({
 
   pwa: {
     registerType: 'prompt',
-    client: { registerPlugin: true, installPrompt: 'opendeck-pwa-install-hidden', periodicSyncForUpdates: 0 },
+    injectRegister: false,
+    client: { registerPlugin: false },
     manifest: {
       id: '/',
       name: 'OpenDeck',
@@ -97,10 +100,28 @@ export default defineNuxtConfig({
       ],
     },
     workbox: {
-      navigateFallback: '/app-shell',
-      navigateFallbackDenylist: [/^\/api\//, /^\/\.netlify\//, /^\/oauth-client-metadata\.json$/],
+      navigateFallback: null,
       globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
       runtimeCaching: [
+        {
+          urlPattern: ({ request, url }) =>
+            request.mode === 'navigate' && !/^\/(?:api|\.netlify)\/|^\/oauth-client-metadata\.json$/.test(url.pathname),
+          handler: async ({ request }) => {
+            const shell = () => caches.match('/app-shell', { ignoreSearch: true })
+            const reloading =
+              (request as Request & { isReloadNavigation?: boolean }).isReloadNavigation === true ||
+              request.cache === 'no-cache' ||
+              request.cache === 'reload'
+            if (reloading) {
+              const network = fetch(request)
+              const timeout = new Promise<undefined>((resolve) => setTimeout(resolve, 4000))
+              const response = await Promise.race([network, timeout]).catch(() => undefined)
+              if (response && response.status < 500) return response
+              return (await shell()) ?? network
+            }
+            return (await shell()) ?? fetch(request)
+          },
+        },
         {
           urlPattern: /\/api\/_nuxt_icon\//,
           handler: 'StaleWhileRevalidate',

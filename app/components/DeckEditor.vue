@@ -78,6 +78,7 @@ function submit() {
 <template>
   <form
     class="space-y-4"
+    data-draft
     @submit.prevent="submit"
     @keydown.ctrl.enter.prevent="submit"
     @keydown.meta.enter.prevent="submit"

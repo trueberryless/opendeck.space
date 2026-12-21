@@ -430,7 +430,7 @@ watch(done, (isDone) => {
 </script>
 
 <template>
-  <div class="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6">
+  <div class="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6" :data-draft="done || notFound ? undefined : ''">
     <header class="flex flex-col gap-2">
       <div class="flex items-center gap-1 sm:gap-2">
         <UButton

@@ -118,6 +118,15 @@ describe('useReauth', () => {
 })
 
 describe('useInstallApp', () => {
+  function offerPrompt(outcome: 'accepted' | 'dismissed' = 'accepted') {
+    const event = Object.assign(new Event('beforeinstallprompt'), {
+      prompt: vi.fn(async () => undefined),
+      userChoice: Promise.resolve({ outcome }),
+    })
+    useInstallPrompt().value = event
+    return event
+  }
+
   it('offers manual steps on iOS and hides the banner once dismissed', async () => {
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)')
     const install = await inSetup(() => useInstallApp())
@@ -130,10 +139,62 @@ describe('useInstallApp', () => {
     expect(await install.install()).toBe(false)
   })
 
-  it('treats a recently dismissed prompt as dismissed', async () => {
-    localStorage.setItem('opendeck-install-dismissed', String(Date.now()))
-    clearNuxtState()
+  it('detects an iPad that reports itself as a Mac', async () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15)')
+    vi.spyOn(navigator, 'maxTouchPoints', 'get').mockReturnValue(5)
+    expect((await inSetup(() => useInstallApp())).needsIosSteps.value).toBe(true)
+  })
+
+  it('prompts through the browser once and reports the outcome', async () => {
+    const accepted = offerPrompt('accepted')
     const install = await inSetup(() => useInstallApp())
+    expect(install.canPrompt.value).toBe(true)
+    expect(install.installed.value).toBe(false)
+    expect(await install.install()).toBe(true)
+    expect(accepted.prompt).toHaveBeenCalledOnce()
+    expect(install.canPrompt.value).toBe(false)
+    expect(await install.install()).toBe(false)
+
+    offerPrompt('dismissed')
+    expect(await install.install()).toBe(false)
+  })
+
+  it('reports an installed app and offers nothing', async () => {
+    offerPrompt()
+    useState('opendeck-install-done').value = true
+    const install = await inSetup(() => useInstallApp())
+    expect(install.installed.value).toBe(true)
+    expect(install.available.value).toBe(false)
+  })
+
+  it('treats a standalone display mode as installed', async () => {
+    offerPrompt()
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList)
+    const install = await inSetup(() => useInstallApp())
+    expect(install.installed.value).toBe(true)
+  })
+
+  it('treats a recently dismissed prompt as dismissed and an old one as expired', async () => {
+    offerPrompt()
+    localStorage.setItem('opendeck-install-dismissed', String(Date.now()))
+    expect((await inSetup(() => useInstallApp())).showBanner.value).toBe(false)
+    clearNuxtState()
+    offerPrompt()
+    localStorage.setItem('opendeck-install-dismissed', String(Date.now() - 30 * 24 * 60 * 60 * 1000))
+    expect((await inSetup(() => useInstallApp())).showBanner.value).toBe(true)
+  })
+
+  it('shows the banner when storage is unavailable and survives failed writes', async () => {
+    offerPrompt()
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    const install = await inSetup(() => useInstallApp())
+    expect(install.showBanner.value).toBe(true)
+    install.dismiss()
     expect(install.showBanner.value).toBe(false)
   })
 })

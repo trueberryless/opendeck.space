@@ -59,6 +59,10 @@ Open the [review page](https://opendeck.space/translations/review), pick your la
 - When a checked file changes later, only the strings whose English text or translation changed, and new strings, need another review. The app shows the file as "New or changed" instead of "Checked" until someone approves them, and earlier reviewers keep their credit. See [`app/data/verifications`](app/data/verifications/README.md) for how the fingerprints work.
 - `pnpm translations:check` makes sure every file in `app/data/verifications` belongs to an existing translation and is well formed.
 
+## Updates
+
+The service worker serves the app shell from its cache, so the installed app opens at once and works offline. A reload goes to the network first and shows the latest deploy, unless the network takes longer than four seconds to answer, in which case the cached shell loads instead. [`service-worker.client.ts`](app/plugins/service-worker.client.ts) checks for a new version when the app comes back to the foreground, goes online and every 30 minutes. A new version installs in the background and takes over at the next page change, or while the app is in the background and nobody is typing or has a dialog open. Mark a form, a session or anything else that only lives in memory with `data-draft` and the app won't reload under it. Mark work that must not be cut off, such as an import, with `data-working`, which also postpones the switch at a page change. There is no update prompt.
+
 ## Publishing lexicons
 
 The `space.opendeck.*` record schemas are defined in [`shared/atproto/lexicons.ts`](shared/atproto/lexicons.ts) and published to the account that `_lexicon.opendeck.space` points to. After changing them:

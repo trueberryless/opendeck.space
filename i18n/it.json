@@ -243,12 +243,6 @@
     "iosStepAdd": "Scorri e scegli «Aggiungi alla schermata Home».",
     "iosStepConfirm": "Tocca «Aggiungi». OpenDeck ora si apre dalla schermata Home come un’app."
   },
-  "update": {
-    "title": "Aggiornamento disponibile",
-    "body": "Ricarica per ottenere l'ultima versione di OpenDeck.",
-    "action": "Ricarica",
-    "updating": "Aggiornamento di OpenDeck…"
-  },
   "theme": {
     "system": "Sistema",
     "light": "Chiaro",
