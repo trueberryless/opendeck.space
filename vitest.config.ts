@@ -42,6 +42,7 @@ export default defineConfig({
           environment: 'nuxt',
           include: ['tests/nuxt/**/*.test.ts'],
           setupFiles: ['tests/nuxt/setup.ts'],
+          hookTimeout: 30_000,
           restoreMocks: true,
         },
       }),
