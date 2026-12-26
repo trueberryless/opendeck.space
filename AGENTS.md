@@ -7,3 +7,25 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and [tests/README.md](tests/README.md) f
 - Do not lower a coverage threshold or skip a test to get a green run. If a test is wrong, fix the test and say why.
 - Do not add code comments.
 - Keep the UI text in `i18n/en.json` and run `pnpm i18n:check` after changing it.
+
+<!-- template-files:start -->
+
+## Checks
+
+Run the checks that cover your change after every edit, and all of them before you finish:
+
+- `pnpm check:all`
+- `pnpm credits:check`
+- `pnpm format:check`
+- `pnpm i18n:check`
+- `pnpm knip`
+- `pnpm lint --format agent`
+- `pnpm test`
+- `pnpm test:coverage`
+- `pnpm test:e2e`
+- `pnpm test:nuxt`
+- `pnpm test:unit`
+- `pnpm translations:check`
+- `pnpm typecheck`
+
+<!-- template-files:end -->
