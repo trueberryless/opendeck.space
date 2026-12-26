@@ -1,6 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
+    "app/components/**/*.vue",
     "public/sw-push.js",
     "netlify/functions/*.mts",
     "tests/**/*.test.ts",
