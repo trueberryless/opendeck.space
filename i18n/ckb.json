@@ -102,7 +102,10 @@
     "builtOn": "بنیاتنراوە لەسەر ATproto",
     "hostedOn": "میوانداری کراوە لەسەر Netlify",
     "legal": "یاسایی",
-    "translations": "وەرگێڕانەکان و ژیریی دەستکرد"
+    "translations": "وەرگێڕانەکان و ژیریی دەستکرد",
+    "webring": "وێبڕینگ: {name}",
+    "previousSite": "پێشوو",
+    "nextSite": "دواتر"
   },
   "translations": {
     "title": "وەرگێڕانەکان و ژیریی دەستکرد",

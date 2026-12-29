@@ -139,5 +139,6 @@ const FEATURES = [
       <p class="text-muted mx-auto mt-2 max-w-md text-sm">{{ $t('home.readyBody') }}</p>
       <UButton to="/login" :label="$t('home.getStarted')" icon="i-lucide-log-in" size="lg" class="mt-5" />
     </section>
+    <WebringLinks class="md:hidden" />
   </div>
 </template>

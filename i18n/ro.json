@@ -102,7 +102,10 @@
     "builtOn": "Construit pe protocolul AT",
     "hostedOn": "Găzduit pe Netlify",
     "legal": "Juridic",
-    "translations": "Traduceri și IA"
+    "translations": "Traduceri și IA",
+    "webring": "Webring: {name}",
+    "previousSite": "Anterior",
+    "nextSite": "Următor"
   },
   "translations": {
     "title": "Traduceri și IA",

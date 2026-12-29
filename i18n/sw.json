@@ -102,7 +102,10 @@
     "builtOn": "Imejengwa juu ya ATproto",
     "hostedOn": "Imepangishwa kwenye Netlify",
     "legal": "Kisheria",
-    "translations": "Tafsiri na AI"
+    "translations": "Tafsiri na AI",
+    "webring": "Webring: {name}",
+    "previousSite": "Iliyotangulia",
+    "nextSite": "Inayofuata"
   },
   "translations": {
     "title": "Tafsiri na AI",

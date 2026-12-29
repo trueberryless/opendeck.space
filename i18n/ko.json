@@ -102,7 +102,10 @@
     "builtOn": "ATproto 기반",
     "hostedOn": "Netlify에서 호스팅",
     "legal": "법적 고지",
-    "translations": "번역과 AI"
+    "translations": "번역과 AI",
+    "webring": "웹링: {name}",
+    "previousSite": "이전",
+    "nextSite": "다음"
   },
   "translations": {
     "title": "번역과 AI",

@@ -3,8 +3,8 @@ const year = new Date().getFullYear()
 </script>
 
 <template>
-  <footer class="border-default mt-16 hidden border-t md:block">
-    <div class="text-muted mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-6 text-sm">
+  <footer class="border-default mt-16 hidden border-t py-6 md:block">
+    <div class="text-muted mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 text-sm">
       <p>{{ $t('footer.copyright', { year }) }}</p>
       <nav class="flex items-center gap-4" :aria-label="$t('footer.legal')">
         <NuxtLink to="/terms" class="hover:text-accent">{{ $t('footer.terms') }}</NuxtLink>
@@ -18,5 +18,6 @@ const year = new Date().getFullYear()
         </a>
       </nav>
     </div>
+    <WebringLinks class="mt-4 px-4" />
   </footer>
 </template>

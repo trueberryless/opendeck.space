@@ -102,7 +102,10 @@
     "builtOn": "Construido sobre ATproto",
     "hostedOn": "Alojado en Netlify",
     "legal": "Legal",
-    "translations": "Traducciones e IA"
+    "translations": "Traducciones e IA",
+    "webring": "Webring: {name}",
+    "previousSite": "Anterior",
+    "nextSite": "Siguiente"
   },
   "translations": {
     "title": "Traducciones e IA",

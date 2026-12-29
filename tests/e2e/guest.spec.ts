@@ -42,6 +42,15 @@ test.describe('navigation', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Translations & AI' })).toBeVisible()
   })
 
+  test('links to the neighbours in the webring', async ({ page }) => {
+    await page.goto('/')
+    const webring = page.getByRole('navigation', { name: 'Webring: Apps on the AT Protocol' })
+    const go = 'https://webring.space/go/did:plc:pbjvqaziagcyv2vqodldn5op/3n4wyjs5icr25'
+    const from = '?from=https%3A%2F%2Fopendeck.space%2F'
+    await expect(webring.getByRole('link', { name: 'Previous' })).toHaveAttribute('href', `${go}/prev${from}`)
+    await expect(webring.getByRole('link', { name: 'Next' })).toHaveAttribute('href', `${go}/next${from}`)
+  })
+
   test('shows a friendly page for unknown addresses', async ({ page }) => {
     const response = await page.goto('/does-not-exist')
     expect(response?.status()).toBe(404)

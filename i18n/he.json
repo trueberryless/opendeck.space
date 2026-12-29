@@ -102,7 +102,10 @@
     "builtOn": "בנוי על ATproto",
     "hostedOn": "מתארח ב-Netlify",
     "legal": "משפטי",
-    "translations": "תרגומים ובינה מלאכותית"
+    "translations": "תרגומים ובינה מלאכותית",
+    "webring": "טבעת רשת: {name}",
+    "previousSite": "הקודם",
+    "nextSite": "הבא"
   },
   "translations": {
     "title": "תרגומים ובינה מלאכותית",

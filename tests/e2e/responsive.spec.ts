@@ -11,6 +11,12 @@ test.describe('on a phone', () => {
     expect(overflow).toBeLessThanOrEqual(0)
   })
 
+  test('shows the webring links on the landing page', async ({ page }) => {
+    await page.goto('/')
+    const webring = page.getByRole('navigation', { name: 'Webring: Apps on the AT Protocol' })
+    await expect(webring.getByRole('link', { name: 'Next' })).toBeVisible()
+  })
+
   test('navigates with the bottom bar when signed in', async ({ page, signInWith }) => {
     await signInWith({ decks: [SPANISH, GERMAN] })
     await page.goto('/')

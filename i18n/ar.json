@@ -102,7 +102,10 @@
     "builtOn": "مبني على ATproto",
     "hostedOn": "مستضاف على Netlify",
     "legal": "قانوني",
-    "translations": "الترجمات والذكاء الاصطناعي"
+    "translations": "الترجمات والذكاء الاصطناعي",
+    "webring": "حلقة المواقع: {name}",
+    "previousSite": "السابق",
+    "nextSite": "التالي"
   },
   "translations": {
     "title": "الترجمات والذكاء الاصطناعي",

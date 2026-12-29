@@ -102,7 +102,10 @@
     "builtOn": "สร้างบน ATproto",
     "hostedOn": "โฮสต์บน Netlify",
     "legal": "กฎหมาย",
-    "translations": "การแปลและ AI"
+    "translations": "การแปลและ AI",
+    "webring": "เว็บริง: {name}",
+    "previousSite": "ก่อนหน้า",
+    "nextSite": "ถัดไป"
   },
   "translations": {
     "title": "การแปลและ AI",

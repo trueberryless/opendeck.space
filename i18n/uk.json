@@ -102,7 +102,10 @@
     "builtOn": "Створено на ATproto",
     "hostedOn": "Розміщено на Netlify",
     "legal": "Правова інформація",
-    "translations": "Переклади та ШІ"
+    "translations": "Переклади та ШІ",
+    "webring": "Вебрінг: {name}",
+    "previousSite": "Назад",
+    "nextSite": "Далі"
   },
   "translations": {
     "title": "Переклади та ШІ",

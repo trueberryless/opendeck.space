@@ -102,7 +102,10 @@
     "builtOn": "Изградено върху ATproto",
     "hostedOn": "Хоствано в Netlify",
     "legal": "Правно",
-    "translations": "Преводи и ИИ"
+    "translations": "Преводи и ИИ",
+    "webring": "Уебринг: {name}",
+    "previousSite": "Предишен",
+    "nextSite": "Следващ"
   },
   "translations": {
     "title": "Преводи и ИИ",

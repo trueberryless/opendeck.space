@@ -102,7 +102,10 @@
     "builtOn": "Postaveno na ATproto",
     "hostedOn": "Hostováno na Netlify",
     "legal": "Právní informace",
-    "translations": "Překlady a AI"
+    "translations": "Překlady a AI",
+    "webring": "Webring: {name}",
+    "previousSite": "Předchozí",
+    "nextSite": "Další"
   },
   "translations": {
     "title": "Překlady a AI",
