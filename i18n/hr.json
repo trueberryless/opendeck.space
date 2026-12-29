@@ -102,7 +102,10 @@
     "builtOn": "Izgrađeno na ATproto",
     "hostedOn": "Hostano na Netlifyju",
     "legal": "Pravno",
-    "translations": "Prijevodi i UI"
+    "translations": "Prijevodi i UI",
+    "webring": "Webring: {name}",
+    "previousSite": "Prethodna",
+    "nextSite": "Sljedeća"
   },
   "translations": {
     "title": "Prijevodi i UI",

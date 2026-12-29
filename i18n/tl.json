@@ -102,7 +102,10 @@
     "builtOn": "Binuo sa ATproto",
     "hostedOn": "Naka-host sa Netlify",
     "legal": "Legal",
-    "translations": "Mga salin at AI"
+    "translations": "Mga salin at AI",
+    "webring": "Webring: {name}",
+    "previousSite": "Nakaraan",
+    "nextSite": "Susunod"
   },
   "translations": {
     "title": "Mga salin at AI",

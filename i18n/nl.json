@@ -102,7 +102,10 @@
     "builtOn": "Gebouwd op ATproto",
     "hostedOn": "Gehost op Netlify",
     "legal": "Juridisch",
-    "translations": "Vertalingen & AI"
+    "translations": "Vertalingen & AI",
+    "webring": "Webring: {name}",
+    "previousSite": "Vorige",
+    "nextSite": "Volgende"
   },
   "translations": {
     "title": "Vertalingen & AI",

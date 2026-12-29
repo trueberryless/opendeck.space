@@ -102,7 +102,10 @@
     "builtOn": "ساخته‌شده بر پایهٔ ATproto",
     "hostedOn": "میزبانی‌شده روی Netlify",
     "legal": "حقوقی",
-    "translations": "ترجمه‌ها و هوش مصنوعی"
+    "translations": "ترجمه‌ها و هوش مصنوعی",
+    "webring": "وب‌رینگ: {name}",
+    "previousSite": "قبلی",
+    "nextSite": "بعدی"
   },
   "translations": {
     "title": "ترجمه‌ها و هوش مصنوعی",

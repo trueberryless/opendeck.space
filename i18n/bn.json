@@ -102,7 +102,10 @@
     "builtOn": "ATproto-এর উপর নির্মিত",
     "hostedOn": "Netlify-এ হোস্ট করা",
     "legal": "আইনি",
-    "translations": "অনুবাদ ও এআই"
+    "translations": "অনুবাদ ও এআই",
+    "webring": "ওয়েবরিং: {name}",
+    "previousSite": "আগের",
+    "nextSite": "পরের"
   },
   "translations": {
     "title": "অনুবাদ ও এআই",

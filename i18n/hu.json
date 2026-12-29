@@ -102,7 +102,10 @@
     "builtOn": "ATproto-ra építve",
     "hostedOn": "Netlify tárhelyen",
     "legal": "Jogi",
-    "translations": "Fordítások és MI"
+    "translations": "Fordítások és MI",
+    "webring": "Webring: {name}",
+    "previousSite": "Előző",
+    "nextSite": "Következő"
   },
   "translations": {
     "title": "Fordítások és MI",

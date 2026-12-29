@@ -102,7 +102,10 @@
     "builtOn": "ATproto üzerine kuruldu",
     "hostedOn": "Netlify'da barındırılıyor",
     "legal": "Yasal",
-    "translations": "Çeviriler ve yapay zekâ"
+    "translations": "Çeviriler ve yapay zekâ",
+    "webring": "Webring: {name}",
+    "previousSite": "Önceki",
+    "nextSite": "Sonraki"
   },
   "translations": {
     "title": "Çeviriler ve yapay zekâ",

@@ -102,7 +102,10 @@
     "builtOn": "Bygget på ATproto",
     "hostedOn": "Driftet på Netlify",
     "legal": "Juridisk",
-    "translations": "Oversettelser og KI"
+    "translations": "Oversettelser og KI",
+    "webring": "Webring: {name}",
+    "previousSite": "Forrige",
+    "nextSite": "Neste"
   },
   "translations": {
     "title": "Oversettelser og KI",

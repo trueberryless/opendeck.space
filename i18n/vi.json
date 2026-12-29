@@ -102,7 +102,10 @@
     "builtOn": "Xây dựng trên ATproto",
     "hostedOn": "Được lưu trữ trên Netlify",
     "legal": "Pháp lý",
-    "translations": "Bản dịch và AI"
+    "translations": "Bản dịch và AI",
+    "webring": "Webring: {name}",
+    "previousSite": "Trước",
+    "nextSite": "Tiếp"
   },
   "translations": {
     "title": "Bản dịch và AI",

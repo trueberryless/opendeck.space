@@ -102,7 +102,10 @@
     "builtOn": "ATproto 上に構築",
     "hostedOn": "Netlify でホスト",
     "legal": "法的情報",
-    "translations": "翻訳とAI"
+    "translations": "翻訳とAI",
+    "webring": "ウェブリング：{name}",
+    "previousSite": "前へ",
+    "nextSite": "次へ"
   },
   "translations": {
     "title": "翻訳とAI",

@@ -102,7 +102,10 @@
     "builtOn": "ATproto पर बनाया गया",
     "hostedOn": "Netlify पर होस्ट किया गया",
     "legal": "कानूनी",
-    "translations": "अनुवाद और एआई"
+    "translations": "अनुवाद और एआई",
+    "webring": "वेबरिंग: {name}",
+    "previousSite": "पिछली",
+    "nextSite": "अगली"
   },
   "translations": {
     "title": "अनुवाद और एआई",

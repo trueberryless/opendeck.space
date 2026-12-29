@@ -102,7 +102,10 @@
     "builtOn": "Dibina atas ATproto",
     "hostedOn": "Dihoskan di Netlify",
     "legal": "Undang-undang",
-    "translations": "Terjemahan & AI"
+    "translations": "Terjemahan & AI",
+    "webring": "Webring: {name}",
+    "previousSite": "Sebelumnya",
+    "nextSite": "Seterusnya"
   },
   "translations": {
     "title": "Terjemahan & AI",
