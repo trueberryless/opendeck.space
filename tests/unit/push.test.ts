@@ -17,6 +17,9 @@ const push = vi.hoisted(() => ({ setVapidDetails: vi.fn(), sendNotification: vi.
 
 vi.mock('@netlify/blobs', () => ({ getStore: () => blobs.store }))
 vi.mock('web-push', () => ({ default: push }))
+vi.mock('../../netlify/lib/public-fetch', () => ({
+  createPublicFetch: () => (url: string, init?: RequestInit) => fetch(url, init),
+}))
 
 import { parseSubscription, sendDueReminders, subscriptionKey, vapidPublicKey } from '../../netlify/lib/push'
 import subscribe from '../../netlify/functions/push-subscribe.mts'
@@ -212,6 +215,39 @@ describe('sendDueReminders', () => {
     )
     expect(await sendDueReminders(now)).toEqual({ sent: 0, removed: 0 })
     expect(blobs.data.size).toBe(1)
+  })
+
+  it('does not let a slow account hold up the others', async () => {
+    blobs.data.clear()
+    blobs.data.set('slow', { ...stored, did: 'did:web:slow.test' })
+    blobs.data.set('k1', stored)
+    let release = () => {}
+    const stalled = new Promise<void>((resolve) => (release = resolve))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url.startsWith('https://slow.test')) {
+          await stalled
+          throw new Error('timed out')
+        }
+        return url.startsWith('https://plc.directory') ? directory() : record({ reminderEnabled: true })()
+      }),
+    )
+
+    const run = sendDueReminders(now)
+    await vi.waitFor(() => expect(push.sendNotification).toHaveBeenCalledTimes(1))
+    release()
+    expect(await run).toEqual({ sent: 1, removed: 0 })
+  })
+
+  it('gives every request a timeout', async () => {
+    const fetchMock = vi.fn(async (url: string, _init?: RequestInit) =>
+      url.startsWith('https://plc.directory') ? directory() : record({})(),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    await sendDueReminders(now)
+    expect(fetchMock.mock.calls).toHaveLength(2)
+    for (const [, init] of fetchMock.mock.calls) expect(init?.signal).toBeInstanceOf(AbortSignal)
   })
 
   it('removes expired push subscriptions but keeps others on other errors', async () => {
