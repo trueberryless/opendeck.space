@@ -1,5 +1,20 @@
 import { execFileSync } from 'node:child_process'
 
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "connect-src 'self' blob: https: wss://*.bsky.network",
+  "font-src 'self' data:",
+  "form-action 'self' https:",
+  "frame-ancestors 'none'",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' data: blob: https:",
+  "object-src 'none'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  'upgrade-insecure-requests',
+].join('; ')
+
 function buildCommit(): string {
   if (process.env.COMMIT_REF) return process.env.COMMIT_REF
   try {
@@ -30,7 +45,12 @@ export default defineNuxtConfig({
     customCollections: [{ prefix: 'opendeck', dir: './app/assets/icons' }],
   },
 
-  routeRules: { '/app-shell': { ...CLIENT_RENDERED, prerender: true } },
+  routeRules: {
+    '/app-shell': { ...CLIENT_RENDERED, prerender: true },
+    '/**': {
+      headers: process.env.NODE_ENV === 'production' ? { 'content-security-policy': CONTENT_SECURITY_POLICY } : {},
+    },
+  },
 
   runtimeConfig: { public: { commit: buildCommit() } },
 
