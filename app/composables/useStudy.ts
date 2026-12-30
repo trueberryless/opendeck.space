@@ -3,7 +3,7 @@ import type { Grade } from 'ts-fsrs'
 import { startOfDay } from '~/utils/day'
 import { directionKey, gradeCard, isDue, progressDirection, type ShortTermPreset } from '~/utils/fsrs'
 import { normalizeProgress, type ProgressValue, type StudyDirection } from '~/utils/records'
-import { nextTid } from '~/utils/tid'
+import { tidFromString } from '~/utils/tid'
 
 const DIRECTIONS: StudyDirection[] = ['forward', 'reverse']
 
@@ -145,7 +145,7 @@ export function useStudy() {
     const next = gradeCard(item.card.uri, item.progress, g, item.card.value.deck, item.direction, preset)
     const sync = useSync()
     const cacheKey = directionKey(item.card.uri, item.direction)
-    item.progressRkey ||= nextTid()
+    item.progressRkey ||= tidFromString(cacheKey)
     item.progress = next
 
     await sync.enqueueProgress({

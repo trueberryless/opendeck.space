@@ -14,7 +14,7 @@ import {
 } from '~/utils/nav'
 import { pluralCategories, pluralRule } from '~/utils/plural'
 import { chunks, retryAfterMs, retryOnRateLimit } from '~/utils/ratelimit'
-import { nextTid } from '~/utils/tid'
+import { nextTid, tidFromString } from '~/utils/tid'
 
 describe('accessibleAccents', () => {
   it('returns null for invalid colors', () => {
@@ -155,5 +155,15 @@ describe('nextTid', () => {
     const tids = Array.from({ length: 50 }, nextTid)
     expect([...tids].sort()).toEqual(tids)
     expect(new Set(tids).size).toBe(50)
+  })
+})
+
+describe('tidFromString', () => {
+  it('turns a text into the same valid record key every time', () => {
+    for (const text of ['', 'a', 'at://did:plc:me/space.opendeck.card/1#reverse', 'ünï']) {
+      expect(tidFromString(text)).toMatch(/^[2-7a-j][2-7a-z]{12}$/)
+      expect(tidFromString(text)).toBe(tidFromString(text))
+    }
+    expect(tidFromString('a')).not.toBe(tidFromString('a#reverse'))
   })
 })

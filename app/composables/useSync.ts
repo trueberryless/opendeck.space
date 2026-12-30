@@ -11,9 +11,10 @@ import {
   type ProgressValue,
   type SessionValue,
 } from '~/utils/records'
-import { nextTid } from '~/utils/tid'
+import { nextTid, tidFromString } from '~/utils/tid'
 
 const ABANDONED_SESSION_MS = 30 * 60 * 1000
+const LOCK_NAME = 'opendeck-sync'
 const MIN_RETRY_MS = 5 * 1000
 const MAX_RETRY_MS = 5 * 60 * 1000
 
@@ -22,6 +23,11 @@ let retryDelay = MIN_RETRY_MS
 
 function isSendable(s: OutboxSession, now = Date.now()): boolean {
   return !s.open || now - new Date(s.value.endedAt).getTime() > ABANDONED_SESSION_MS
+}
+
+async function withLock(run: () => Promise<void>): Promise<void> {
+  if (!navigator.locks) return run()
+  await navigator.locks.request(LOCK_NAME, run)
 }
 
 export type SyncStatus = 'offline' | 'saved' | 'syncing' | 'failed'
@@ -81,57 +87,54 @@ export function useSync() {
     clearTimeout(retryTimer)
     let failed = false
     try {
-      const { ensure, ensureVault } = useSpacesSupport()
-      const inVault = await ensure()
-      const db = getDb()
-      let entries = await db.outboxProgress.toArray()
-      if (inVault && (entries.length > 0 || (await db.outboxSessions.count()) > 0)) {
-        try {
-          await ensureVault()
-        } catch (err) {
-          console.error('[opendeck] failed to create the private space', err)
-          failed = true
-        }
-      }
-      while (entries.length > 0 && !failed) {
-        for (const e of entries) {
+      await withLock(async () => {
+        const { ensure, ensureVault } = useSpacesSupport()
+        const inVault = await ensure()
+        const db = getDb()
+        let entries = await db.outboxProgress.toArray()
+        if (inVault && (entries.length > 0 || (await db.outboxSessions.count()) > 0)) {
           try {
-            const value = normalizeProgress(e.value)
-            if (e.progressRkey) {
-              if (inVault) await airspace.vault.progress.put(e.progressRkey, value)
-              else await airspace.progress.put(e.progressRkey, value)
-            } else if (inVault) {
-              await airspace.vault.progress.create(value)
-            } else {
-              await airspace.progress.create(value)
-            }
-            await db.transaction('rw', db.outboxProgress, async () => {
-              const latest = await db.outboxProgress.get(e.cardUri)
-              if (latest?.queuedAt === e.queuedAt) await db.outboxProgress.delete(e.cardUri)
-            })
-            await refreshPending()
+            await ensureVault()
           } catch (err) {
-            console.error('[opendeck] failed to sync a grade', err)
+            console.error('[opendeck] failed to create the private space', err)
             failed = true
-            break
           }
         }
-        if (!failed) entries = await db.outboxProgress.toArray()
-      }
-
-      const sessions = await db.outboxSessions.toArray()
-      for (const s of sessions) {
-        if (failed || !isSendable(s)) continue
-        try {
-          const value = normalizeSession(s.value)
-          if (inVault) await airspace.vault.session.put(s.rkey, value)
-          else await airspace.session.put(s.rkey, value)
-          await db.outboxSessions.delete(s.rkey)
-        } catch (err) {
-          console.error('[opendeck] failed to sync a study session', err)
-          failed = true
+        while (entries.length > 0 && !failed) {
+          for (const e of entries) {
+            try {
+              const value = normalizeProgress(e.value)
+              const rkey = e.progressRkey || tidFromString(e.cardUri)
+              if (inVault) await airspace.vault.progress.put(rkey, value)
+              else await airspace.progress.put(rkey, value)
+              await db.transaction('rw', db.outboxProgress, async () => {
+                const latest = await db.outboxProgress.get(e.cardUri)
+                if (latest?.queuedAt === e.queuedAt) await db.outboxProgress.delete(e.cardUri)
+              })
+              await refreshPending()
+            } catch (err) {
+              console.error('[opendeck] failed to sync a grade', err)
+              failed = true
+              break
+            }
+          }
+          if (!failed) entries = await db.outboxProgress.toArray()
         }
-      }
+
+        const sessions = await db.outboxSessions.toArray()
+        for (const s of sessions) {
+          if (failed || !isSendable(s)) continue
+          try {
+            const value = normalizeSession(s.value)
+            if (inVault) await airspace.vault.session.put(s.rkey, value)
+            else await airspace.session.put(s.rkey, value)
+            await db.outboxSessions.delete(s.rkey)
+          } catch (err) {
+            console.error('[opendeck] failed to sync a study session', err)
+            failed = true
+          }
+        }
+      })
     } finally {
       flushing.value = false
       syncFailed.value = failed

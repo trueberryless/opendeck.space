@@ -195,3 +195,20 @@ describe('useStudySession', () => {
     }
   })
 })
+
+describe('useStudy progress records', () => {
+  it('writes one record when two tabs grade the same new card', async () => {
+    const airspace = signIn()
+    const study = useStudy()
+    const sync = useSync()
+    const tab = () => ({ card: card('a'), progress: null, progressRkey: null, direction: 'forward' as const })
+
+    await study.grade(tab(), Rating.Good)
+    await vi.waitFor(() => expect(airspace.vault.progress.rows.size).toBe(1))
+    await vi.waitFor(() => expect(sync.pending.value).toBe(0))
+    await study.grade(tab(), Rating.Easy)
+    await vi.waitFor(() => expect(airspace.vault.progress.put).toHaveBeenCalledTimes(2))
+
+    expect(airspace.vault.progress.rows.size).toBe(1)
+  })
+})
