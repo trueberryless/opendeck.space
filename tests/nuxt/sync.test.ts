@@ -1,3 +1,4 @@
+import { ValidationError } from 'airspace'
 import { describe, expect, it, vi } from 'vitest'
 import { getDb } from '~/utils/db'
 import type { ProgressValue } from '~/utils/records'
@@ -129,6 +130,33 @@ describe('useSync outbox', () => {
     })
     await sync.flush()
     expect(airspace.progress.rows.get('known')).toMatchObject({ repetitions: 2 })
+  })
+
+  it('replaces saved progress that is no longer valid', async () => {
+    const airspace = signIn()
+    const invalid = new ValidationError('space.opendeck.progress/known', {
+      message: 'Missing dueAt',
+      issues: [],
+    } as never)
+    airspace.vault.progress.get.mockRejectedValueOnce(invalid)
+    const sync = useSync()
+    await sync.enqueueProgress({ cardUri: 'a', cardRkey: 'r', progressRkey: 'known', value: progress() })
+    await sync.flush()
+    expect(airspace.vault.progress.put).toHaveBeenCalledWith('known', expect.objectContaining({ repetitions: 1 }))
+    expect(sync.pending.value).toBe(0)
+    expect(sync.syncFailed.value).toBe(false)
+  })
+
+  it('keeps the outbox without writing when saved progress cannot be read', async () => {
+    const airspace = signIn()
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    airspace.vault.progress.get.mockRejectedValueOnce(new Error('down'))
+    const sync = useSync()
+    await sync.enqueueProgress({ cardUri: 'a', cardRkey: 'r', progressRkey: 'known', value: progress() })
+    await sync.flush()
+    expect(airspace.vault.progress.put).not.toHaveBeenCalled()
+    expect(sync.pending.value).toBe(1)
+    expect(sync.syncFailed.value).toBe(true)
   })
 
   it('lets only one tab write at a time', async () => {

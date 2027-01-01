@@ -1,3 +1,4 @@
+import { ValidationError } from 'airspace'
 import { useI18n } from 'vue-i18n'
 import type { CardView, DeckView } from '~/composables/useDecks'
 import type { ProgressRecord } from '~/composables/useStudy'
@@ -27,6 +28,11 @@ function isSendable(s: OutboxSession, now = Date.now()): boolean {
 
 function getNewerProgress(saved: ProgressValue, queued: ProgressValue): ProgressValue | null {
   return new Date(saved.lastReviewedAt).getTime() > new Date(queued.lastReviewedAt).getTime() ? saved : null
+}
+
+function ignoreInvalidRecord(err: unknown): null {
+  if (err instanceof ValidationError) return null
+  throw err
 }
 
 async function withLock(run: () => Promise<void>): Promise<void> {
@@ -109,7 +115,9 @@ export function useSync() {
             try {
               const value = normalizeProgress(e.value)
               const rkey = e.progressRkey || tidFromString(e.cardUri)
-              const saved = await (inVault ? airspace.vault.progress.get(rkey) : airspace.progress.get(rkey))
+              const saved = await (inVault ? airspace.vault.progress.get(rkey) : airspace.progress.get(rkey)).catch(
+                ignoreInvalidRecord,
+              )
               const newer = saved && getNewerProgress(normalizeProgress(saved.value), value)
               if (!newer) {
                 if (inVault) await airspace.vault.progress.put(rkey, value)
