@@ -118,13 +118,17 @@ describe('createPublicFetch', () => {
       protocols: ['http:'],
       resolve: async () => [LOOPBACK],
     })
+    const controller = new AbortController()
     const port = await serve((request, response) => {
       if (request.url === '/zipped') response.writeHead(200, { 'content-encoding': 'gzip' }).end('x')
       else if (request.url === '/empty') response.writeHead(204).end()
+      else if (request.url === '/unknown') response.writeHead(600).end('x')
+      else controller.abort()
     })
     await expect(fetchPublic(`http://site.test:${port}/zipped`)).rejects.toThrow('readable page')
     await expect(fetchPublic(`http://site.test:${port}/empty`)).rejects.toThrow('readable page')
-    await expect(fetchPublic(`http://site.test:${port}/`, { signal: AbortSignal.timeout(50) })).rejects.toThrow()
+    await expect(fetchPublic(`http://site.test:${port}/unknown`)).rejects.toThrow('readable page')
+    await expect(fetchPublic(`http://site.test:${port}/`, { signal: controller.signal })).rejects.toThrow('aborted')
   })
 
   it('aborts a body that stalls', async () => {
@@ -134,7 +138,26 @@ describe('createPublicFetch', () => {
       protocols: ['http:'],
       resolve: async () => [LOOPBACK],
     })
-    const response = await fetchPublic(`http://site.test:${port}/`, { signal: AbortSignal.timeout(50) })
-    await expect(response.text()).rejects.toThrow()
+    const controller = new AbortController()
+    const response = await fetchPublic(`http://site.test:${port}/`, { signal: controller.signal })
+    controller.abort()
+    await expect(response.text()).rejects.toThrow('aborted')
+  })
+
+  it('stops reading a body that is too large', async () => {
+    const port = await serve((request, response) => {
+      const size = request.url === '/large' ? 1024 * 1024 + 1 : 1024 * 1024
+      response.write('x'.repeat(size - 1))
+      response.end('x')
+    })
+    const fetchPublic = createPublicFetch({
+      isAllowed: () => true,
+      protocols: ['http:'],
+      resolve: async () => [LOOPBACK],
+    })
+    const largest = await fetchPublic(`http://site.test:${port}/`)
+    expect(await largest.text()).toHaveLength(1024 * 1024)
+    const tooLarge = await fetchPublic(`http://site.test:${port}/large`)
+    await expect(tooLarge.text()).rejects.toThrow('larger than')
   })
 })

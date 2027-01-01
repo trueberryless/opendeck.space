@@ -245,9 +245,32 @@ describe('sendDueReminders', () => {
       url.startsWith('https://plc.directory') ? directory() : record({})(),
     )
     vi.stubGlobal('fetch', fetchMock)
+    const timeout = vi.spyOn(AbortSignal, 'timeout')
     await sendDueReminders(now)
-    expect(fetchMock.mock.calls).toHaveLength(2)
-    for (const [, init] of fetchMock.mock.calls) expect(init?.signal).toBeInstanceOf(AbortSignal)
+    expect(timeout.mock.calls).toEqual([[8000], [8000]])
+    expect(fetchMock.mock.calls.map(([, init]) => init?.signal)).toEqual(timeout.mock.results.map(({ value }) => value))
+    timeout.mockRestore()
+  })
+
+  it('skips an account with a malformed schedule', async () => {
+    blobs.data.clear()
+    blobs.data.set('broken', { ...stored, did: 'did:web:broken.test' })
+    blobs.data.set('k1', stored)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url.startsWith('https://broken.test')) {
+          return Response.json({ service: [{ id: '#atproto_pds', serviceEndpoint: 'https://broken-pds.test' }] })
+        }
+        if (url.startsWith('https://plc.directory')) return directory()
+        const reminderDays = url.startsWith('https://broken-pds.test') ? 5 : undefined
+        return record({ reminderDays, reminderEnabled: true })()
+      }),
+    )
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    expect(await sendDueReminders(now)).toEqual({ sent: 1, removed: 0 })
+    expect(error).toHaveBeenCalledWith('[opendeck] reminder failed', 'did:web:broken.test', expect.any(TypeError))
+    error.mockRestore()
   })
 
   it('removes expired push subscriptions but keeps others on other errors', async () => {

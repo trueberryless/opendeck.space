@@ -158,7 +158,13 @@ export async function sendDueReminders(now: Date = new Date()): Promise<{ sent: 
   const queue = byDid.entries()
   await Promise.all(
     Array.from({ length: CONCURRENCY }, async () => {
-      for (const [did, entries] of queue) await remind(did, entries)
+      for (const [did, entries] of queue) {
+        try {
+          await remind(did, entries)
+        } catch (err) {
+          console.error('[opendeck] reminder failed', did, err)
+        }
+      }
     }),
   )
   return { sent, removed }

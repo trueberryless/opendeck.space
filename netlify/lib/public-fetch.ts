@@ -4,10 +4,11 @@ import { get as httpGet } from 'node:http'
 import { get as httpsGet } from 'node:https'
 import type { LookupFunction } from 'node:net'
 import { BlockList, isIP } from 'node:net'
-import { Readable } from 'node:stream'
+import { Readable, Transform, pipeline } from 'node:stream'
 import type { ReadableStream } from 'node:stream/web'
 
 const IPV6_BRACKETS_RE = /^\[|\]$/g
+const MAX_BODY_BYTES = 1024 * 1024
 const NULL_BODY_STATUSES = new Set([204, 205, 304])
 const RESERVED_IPV4 = [
   ['0.0.0.0', 8],
@@ -90,13 +91,13 @@ export function createPublicFetch(options: PublicFetchOptions = {}): Fetcher {
         (message) => {
           const status = message.statusCode ?? 502
           const { location } = message.headers
-          if (message.headers['content-encoding'] || NULL_BODY_STATUSES.has(status)) {
+          if (message.headers['content-encoding'] || NULL_BODY_STATUSES.has(status) || status < 200 || status > 599) {
             message.destroy()
             fail(new Error(`\`${url.host}\` did not send a readable page.`))
             return
           }
           done(
-            new Response(Readable.toWeb(message) as ReadableStream<Uint8Array> as BodyInit, {
+            new Response(Readable.toWeb(limitBody(message)) as ReadableStream<Uint8Array> as BodyInit, {
               headers: location ? { location } : {},
               status,
             }),
@@ -105,4 +106,16 @@ export function createPublicFetch(options: PublicFetchOptions = {}): Fetcher {
       )
       request.on('error', fail)
     })
+}
+
+function limitBody(message: Readable): Readable {
+  let size = 0
+  const limit = new Transform({
+    transform(chunk: Buffer, _encoding, next) {
+      size += chunk.length
+      if (size > MAX_BODY_BYTES) next(new Error(`The response is larger than ${MAX_BODY_BYTES} bytes.`))
+      else next(null, chunk)
+    },
+  })
+  return pipeline(message, limit, () => {})
 }
