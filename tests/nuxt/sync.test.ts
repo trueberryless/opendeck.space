@@ -104,13 +104,48 @@ describe('useSync outbox', () => {
     expect(sync.syncFailed.value).toBe(true)
   })
 
+  it('keeps newer progress from another device', async () => {
+    const airspace = signIn()
+    const sync = useSync()
+    const newer = progress({ repetitions: 5, lastReviewedAt: '2026-06-16T12:00:00.000Z' })
+    airspace.vault.progress.rows.set('known', newer)
+    await sync.enqueueProgress({ cardUri: 'a', cardRkey: 'r', progressRkey: 'known', value: progress() })
+    await sync.flush()
+    expect(airspace.vault.progress.put).not.toHaveBeenCalled()
+    expect(sync.pending.value).toBe(0)
+    expect((await sync.getCachedProgressMap()).get('a')).toEqual({ rkey: 'known', value: newer })
+  })
+
+  it('replaces older progress from another device', async () => {
+    const airspace = signIn()
+    airspace.vault.supported.mockResolvedValue(false)
+    const sync = useSync()
+    airspace.progress.rows.set('known', progress({ lastReviewedAt: '2026-06-14T12:00:00.000Z' }))
+    await sync.enqueueProgress({
+      cardUri: 'a',
+      cardRkey: 'r',
+      progressRkey: 'known',
+      value: progress({ repetitions: 2 }),
+    })
+    await sync.flush()
+    expect(airspace.progress.rows.get('known')).toMatchObject({ repetitions: 2 })
+  })
+
   it('lets only one tab write at a time', async () => {
     const airspace = signIn()
     let grant = () => {}
     const granted = new Promise<void>((resolve) => (grant = resolve))
+    let finishWrite = () => {}
+    const written = new Promise<void>((resolve) => (finishWrite = resolve))
+    airspace.vault.progress.put.mockImplementation(async (rkey: string) => {
+      await written
+      return { uri: rkey, cid: 'c', rkey }
+    })
+    let isReleased = false
     const request = vi.fn(async (_name: string, run: () => Promise<void>) => {
       await granted
       await run()
+      isReleased = true
     })
     stubNavigator({ locks: { request } })
     const sync = useSync()
@@ -119,7 +154,11 @@ describe('useSync outbox', () => {
     await vi.waitFor(() => expect(request).toHaveBeenCalledWith('opendeck-sync', expect.any(Function)))
     expect(airspace.vault.progress.put).not.toHaveBeenCalled()
     grant()
+    await vi.waitFor(() => expect(airspace.vault.progress.put).toHaveBeenCalledTimes(1))
+    expect(isReleased).toBe(false)
+    finishWrite()
     await flushed
+    expect(isReleased).toBe(true)
     expect(airspace.vault.progress.put).toHaveBeenCalledTimes(1)
   })
 

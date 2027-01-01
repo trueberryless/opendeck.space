@@ -25,6 +25,10 @@ function isSendable(s: OutboxSession, now = Date.now()): boolean {
   return !s.open || now - new Date(s.value.endedAt).getTime() > ABANDONED_SESSION_MS
 }
 
+function getNewerProgress(saved: ProgressValue, queued: ProgressValue): ProgressValue | null {
+  return new Date(saved.lastReviewedAt).getTime() > new Date(queued.lastReviewedAt).getTime() ? saved : null
+}
+
 async function withLock(run: () => Promise<void>): Promise<void> {
   if (!navigator.locks) return run()
   await navigator.locks.request(LOCK_NAME, run)
@@ -105,11 +109,17 @@ export function useSync() {
             try {
               const value = normalizeProgress(e.value)
               const rkey = e.progressRkey || tidFromString(e.cardUri)
-              if (inVault) await airspace.vault.progress.put(rkey, value)
-              else await airspace.progress.put(rkey, value)
-              await db.transaction('rw', db.outboxProgress, async () => {
+              const saved = await (inVault ? airspace.vault.progress.get(rkey) : airspace.progress.get(rkey))
+              const newer = saved && getNewerProgress(normalizeProgress(saved.value), value)
+              if (!newer) {
+                if (inVault) await airspace.vault.progress.put(rkey, value)
+                else await airspace.progress.put(rkey, value)
+              }
+              await db.transaction('rw', db.outboxProgress, db.progress, async () => {
                 const latest = await db.outboxProgress.get(e.cardUri)
-                if (latest?.queuedAt === e.queuedAt) await db.outboxProgress.delete(e.cardUri)
+                if (latest?.queuedAt !== e.queuedAt) return
+                await db.outboxProgress.delete(e.cardUri)
+                if (newer) await db.progress.put({ cardUri: e.cardUri, rkey, value: newer })
               })
               await refreshPending()
             } catch (err) {
