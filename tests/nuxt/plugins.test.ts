@@ -120,7 +120,7 @@ describe('sync plugin', () => {
     await sync.enqueueProgress({ cardUri: 'c', cardRkey: 'r', progressRkey: null, value: grade })
     sync.pending.value = 0
     await run(syncPlugin)
-    await vi.waitFor(() => expect(airspace.vault.progress.create).toHaveBeenCalled())
+    await vi.waitFor(() => expect(airspace.vault.progress.put).toHaveBeenCalled())
     expect(sync.pending.value).toBe(0)
   })
 
@@ -130,7 +130,7 @@ describe('sync plugin', () => {
     await run(syncPlugin)
     await sync.enqueueProgress({ cardUri: 'c', cardRkey: 'r', progressRkey: null, value: grade })
     useConnected().value = true
-    await vi.waitFor(() => expect(airspace.vault.progress.create).toHaveBeenCalled())
+    await vi.waitFor(() => expect(airspace.vault.progress.put).toHaveBeenCalled())
   })
 })
 

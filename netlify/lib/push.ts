@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { getStore } from '@netlify/blobs'
 import webpush from 'web-push'
 import { isReminderDue, type ReminderSchedule } from '../../shared/reminders'
+import { createPublicFetch } from './public-fetch'
 
 export interface StoredSubscription {
   endpoint: string
@@ -16,6 +17,10 @@ export interface StoredSubscription {
 const PUSH_HOSTS = ['fcm.googleapis.com', 'push.services.mozilla.com', 'push.apple.com', 'notify.windows.com']
 const PROFILE_COLLECTION = 'space.opendeck.profile'
 const MAX_TEXT = 200
+const TIMEOUT_MS = 8000
+const CONCURRENCY = 20
+
+const fetchPublic = createPublicFetch()
 
 export const store = () => getStore('push-subscriptions')
 
@@ -80,11 +85,15 @@ export function parseSubscription(input: unknown): StoredSubscription | null {
   }
 }
 
+function fetchWithTimeout(url: string): Promise<Response> {
+  return fetchPublic(url, { signal: AbortSignal.timeout(TIMEOUT_MS) })
+}
+
 async function resolvePds(did: string): Promise<string | null> {
   const url = did.startsWith('did:plc:')
     ? `https://plc.directory/${did}`
     : `https://${decodeURIComponent(did.slice('did:web:'.length).split(':')[0] ?? '')}/.well-known/did.json`
-  const res = await fetch(url)
+  const res = await fetchWithTimeout(url)
   if (!res.ok) return null
   const doc = (await res.json()) as { service?: { id: string; serviceEndpoint: string }[] }
   return doc.service?.find((s) => s.id === '#atproto_pds')?.serviceEndpoint ?? null
@@ -93,9 +102,9 @@ async function resolvePds(did: string): Promise<string | null> {
 async function fetchSchedule(did: string): Promise<ReminderSchedule | 'gone' | null> {
   const pds = await resolvePds(did)
   if (!pds) return null
-  const res = await fetch(
-    `${pds}/xrpc/com.atproto.repo.getRecord?repo=${encodeURIComponent(did)}&collection=${PROFILE_COLLECTION}&rkey=self`,
-  )
+  const url = new URL('/xrpc/com.atproto.repo.getRecord', pds)
+  url.search = `?repo=${encodeURIComponent(did)}&collection=${PROFILE_COLLECTION}&rkey=self`
+  const res = await fetchWithTimeout(url.href)
   if (!res.ok) {
     const error = (await res.json().catch(() => null)) as { error?: string } | null
     return error?.error === 'RecordNotFound' ? 'gone' : null
@@ -117,14 +126,14 @@ export async function sendDueReminders(now: Date = new Date()): Promise<{ sent: 
 
   let sent = 0
   let removed = 0
-  for (const [did, entries] of byDid) {
+  async function remind(did: string, entries: { key: string; sub: StoredSubscription }[]) {
     const schedule = await fetchSchedule(did).catch(() => null)
     if (schedule === 'gone') {
       for (const { key } of entries) await subscriptions.delete(key)
       removed += entries.length
-      continue
+      return
     }
-    if (!schedule) continue
+    if (!schedule) return
     for (const { key, sub } of entries) {
       if (!isReminderDue(schedule, sub.timeZone, now)) continue
       try {
@@ -145,5 +154,18 @@ export async function sendDueReminders(now: Date = new Date()): Promise<{ sent: 
       }
     }
   }
+
+  const queue = byDid.entries()
+  await Promise.all(
+    Array.from({ length: CONCURRENCY }, async () => {
+      for (const [did, entries] of queue) {
+        try {
+          await remind(did, entries)
+        } catch (err) {
+          console.error('[opendeck] reminder failed', did, err)
+        }
+      }
+    }),
+  )
   return { sent, removed }
 }

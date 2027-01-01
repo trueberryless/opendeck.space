@@ -17,6 +17,9 @@ const push = vi.hoisted(() => ({ setVapidDetails: vi.fn(), sendNotification: vi.
 
 vi.mock('@netlify/blobs', () => ({ getStore: () => blobs.store }))
 vi.mock('web-push', () => ({ default: push }))
+vi.mock('../../netlify/lib/public-fetch', () => ({
+  createPublicFetch: () => (url: string, init?: RequestInit) => fetch(url, init),
+}))
 
 import { parseSubscription, sendDueReminders, subscriptionKey, vapidPublicKey } from '../../netlify/lib/push'
 import subscribe from '../../netlify/functions/push-subscribe.mts'
@@ -212,6 +215,62 @@ describe('sendDueReminders', () => {
     )
     expect(await sendDueReminders(now)).toEqual({ sent: 0, removed: 0 })
     expect(blobs.data.size).toBe(1)
+  })
+
+  it('does not let a slow account hold up the others', async () => {
+    blobs.data.clear()
+    blobs.data.set('slow', { ...stored, did: 'did:web:slow.test' })
+    blobs.data.set('k1', stored)
+    let release = () => {}
+    const stalled = new Promise<void>((resolve) => (release = resolve))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url.startsWith('https://slow.test')) {
+          await stalled
+          throw new Error('timed out')
+        }
+        return url.startsWith('https://plc.directory') ? directory() : record({ reminderEnabled: true })()
+      }),
+    )
+
+    const run = sendDueReminders(now)
+    await vi.waitFor(() => expect(push.sendNotification).toHaveBeenCalledTimes(1))
+    release()
+    expect(await run).toEqual({ sent: 1, removed: 0 })
+  })
+
+  it('gives every request a timeout', async () => {
+    const fetchMock = vi.fn(async (url: string, _init?: RequestInit) =>
+      url.startsWith('https://plc.directory') ? directory() : record({})(),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    const timeout = vi.spyOn(AbortSignal, 'timeout')
+    await sendDueReminders(now)
+    expect(timeout.mock.calls).toEqual([[8000], [8000]])
+    expect(fetchMock.mock.calls.map(([, init]) => init?.signal)).toEqual(timeout.mock.results.map(({ value }) => value))
+    timeout.mockRestore()
+  })
+
+  it('skips an account with a malformed schedule', async () => {
+    blobs.data.clear()
+    blobs.data.set('broken', { ...stored, did: 'did:web:broken.test' })
+    blobs.data.set('k1', stored)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url.startsWith('https://broken.test')) {
+          return Response.json({ service: [{ id: '#atproto_pds', serviceEndpoint: 'https://broken-pds.test' }] })
+        }
+        if (url.startsWith('https://plc.directory')) return directory()
+        const reminderDays = url.startsWith('https://broken-pds.test') ? 5 : undefined
+        return record({ reminderDays, reminderEnabled: true })()
+      }),
+    )
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    expect(await sendDueReminders(now)).toEqual({ sent: 1, removed: 0 })
+    expect(error).toHaveBeenCalledWith('[opendeck] reminder failed', 'did:web:broken.test', expect.any(TypeError))
+    error.mockRestore()
   })
 
   it('removes expired push subscriptions but keeps others on other errors', async () => {

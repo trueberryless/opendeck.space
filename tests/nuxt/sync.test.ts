@@ -1,7 +1,10 @@
+import { ValidationError } from 'airspace'
 import { describe, expect, it, vi } from 'vitest'
 import { getDb } from '~/utils/db'
 import type { ProgressValue } from '~/utils/records'
+import { tidFromString } from '~/utils/tid'
 import type { DeckView } from '~/composables/useDecks'
+import { stubNavigator } from '../support/navigator'
 import { inSetup } from '../support/nuxt'
 import { signIn } from '../support/session'
 
@@ -44,13 +47,14 @@ describe('useSync outbox', () => {
     expect((await sync.getCachedProgressMap()).get('c')!.value.repetitions).toBe(2)
   })
 
-  it('flushes to the vault when spaces are supported, creating or updating records', async () => {
+  it('flushes to the vault when spaces are supported, under fixed record keys', async () => {
     const airspace = signIn()
     const sync = useSync()
     await sync.enqueueProgress({ cardUri: 'a', cardRkey: 'r', progressRkey: null, value: progress() })
     await sync.enqueueProgress({ cardUri: 'b', cardRkey: 'r', progressRkey: 'known', value: progress() })
     await sync.flush()
-    expect(airspace.vault.progress.create).toHaveBeenCalledTimes(1)
+    expect(airspace.vault.progress.create).not.toHaveBeenCalled()
+    expect(airspace.vault.progress.put).toHaveBeenCalledWith(tidFromString('a'), expect.anything())
     expect(airspace.vault.progress.put).toHaveBeenCalledWith('known', expect.objectContaining({ repetitions: 1 }))
     expect(sync.pending.value).toBe(0)
     expect(sync.syncFailed.value).toBe(false)
@@ -63,7 +67,7 @@ describe('useSync outbox', () => {
     await sync.flush()
     expect(airspace.vault.manage.ensure).toHaveBeenCalledWith({ policy: { type: 'personal' } })
     expect(airspace.vault.manage.ensure.mock.invocationCallOrder[0]).toBeLessThan(
-      airspace.vault.progress.create.mock.invocationCallOrder[0]!,
+      airspace.vault.progress.put.mock.invocationCallOrder[0]!,
     )
   })
 
@@ -74,7 +78,7 @@ describe('useSync outbox', () => {
     const sync = useSync()
     await sync.enqueueProgress({ cardUri: 'a', cardRkey: 'r', progressRkey: null, value: progress() })
     await sync.flush()
-    expect(airspace.vault.progress.create).not.toHaveBeenCalled()
+    expect(airspace.vault.progress.put).not.toHaveBeenCalled()
     expect(sync.pending.value).toBe(1)
     expect(sync.syncFailed.value).toBe(true)
   })
@@ -86,20 +90,104 @@ describe('useSync outbox', () => {
     await sync.enqueueProgress({ cardUri: 'a', cardRkey: 'r', progressRkey: null, value: progress() })
     await sync.enqueueProgress({ cardUri: 'b', cardRkey: 'r', progressRkey: 'known', value: progress() })
     await sync.flush()
-    expect(airspace.progress.create).toHaveBeenCalledTimes(1)
-    expect(airspace.progress.put).toHaveBeenCalledTimes(1)
+    expect(airspace.progress.put).toHaveBeenCalledTimes(2)
     expect(sync.pending.value).toBe(0)
   })
 
   it('keeps the outbox and reports a failure when a write fails', async () => {
     const airspace = signIn()
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
-    airspace.vault.progress.create.mockRejectedValue(new Error('down'))
+    airspace.vault.progress.put.mockRejectedValue(new Error('down'))
     const sync = useSync()
     await sync.enqueueProgress({ cardUri: 'a', cardRkey: 'r', progressRkey: null, value: progress() })
     await sync.flush()
     expect(sync.pending.value).toBe(1)
     expect(sync.syncFailed.value).toBe(true)
+  })
+
+  it('keeps newer progress from another device', async () => {
+    const airspace = signIn()
+    const sync = useSync()
+    const newer = progress({ repetitions: 5, lastReviewedAt: '2026-06-16T12:00:00.000Z' })
+    airspace.vault.progress.rows.set('known', newer)
+    await sync.enqueueProgress({ cardUri: 'a', cardRkey: 'r', progressRkey: 'known', value: progress() })
+    await sync.flush()
+    expect(airspace.vault.progress.put).not.toHaveBeenCalled()
+    expect(sync.pending.value).toBe(0)
+    expect((await sync.getCachedProgressMap()).get('a')).toEqual({ rkey: 'known', value: newer })
+  })
+
+  it('replaces older progress from another device', async () => {
+    const airspace = signIn()
+    airspace.vault.supported.mockResolvedValue(false)
+    const sync = useSync()
+    airspace.progress.rows.set('known', progress({ lastReviewedAt: '2026-06-14T12:00:00.000Z' }))
+    await sync.enqueueProgress({
+      cardUri: 'a',
+      cardRkey: 'r',
+      progressRkey: 'known',
+      value: progress({ repetitions: 2 }),
+    })
+    await sync.flush()
+    expect(airspace.progress.rows.get('known')).toMatchObject({ repetitions: 2 })
+  })
+
+  it('replaces saved progress that is no longer valid', async () => {
+    const airspace = signIn()
+    const invalid = new ValidationError('space.opendeck.progress/known', {
+      message: 'Missing dueAt',
+      issues: [],
+    } as never)
+    airspace.vault.progress.get.mockRejectedValueOnce(invalid)
+    const sync = useSync()
+    await sync.enqueueProgress({ cardUri: 'a', cardRkey: 'r', progressRkey: 'known', value: progress() })
+    await sync.flush()
+    expect(airspace.vault.progress.put).toHaveBeenCalledWith('known', expect.objectContaining({ repetitions: 1 }))
+    expect(sync.pending.value).toBe(0)
+    expect(sync.syncFailed.value).toBe(false)
+  })
+
+  it('keeps the outbox without writing when saved progress cannot be read', async () => {
+    const airspace = signIn()
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    airspace.vault.progress.get.mockRejectedValueOnce(new Error('down'))
+    const sync = useSync()
+    await sync.enqueueProgress({ cardUri: 'a', cardRkey: 'r', progressRkey: 'known', value: progress() })
+    await sync.flush()
+    expect(airspace.vault.progress.put).not.toHaveBeenCalled()
+    expect(sync.pending.value).toBe(1)
+    expect(sync.syncFailed.value).toBe(true)
+  })
+
+  it('lets only one tab write at a time', async () => {
+    const airspace = signIn()
+    let grant = () => {}
+    const granted = new Promise<void>((resolve) => (grant = resolve))
+    let finishWrite = () => {}
+    const written = new Promise<void>((resolve) => (finishWrite = resolve))
+    airspace.vault.progress.put.mockImplementation(async (rkey: string) => {
+      await written
+      return { uri: rkey, cid: 'c', rkey }
+    })
+    let isReleased = false
+    const request = vi.fn(async (_name: string, run: () => Promise<void>) => {
+      await granted
+      await run()
+      isReleased = true
+    })
+    stubNavigator({ locks: { request } })
+    const sync = useSync()
+    await sync.enqueueProgress({ cardUri: 'a', cardRkey: 'r', progressRkey: null, value: progress() })
+    const flushed = sync.flush()
+    await vi.waitFor(() => expect(request).toHaveBeenCalledWith('opendeck-sync', expect.any(Function)))
+    expect(airspace.vault.progress.put).not.toHaveBeenCalled()
+    grant()
+    await vi.waitFor(() => expect(airspace.vault.progress.put).toHaveBeenCalledTimes(1))
+    expect(isReleased).toBe(false)
+    finishWrite()
+    await flushed
+    expect(isReleased).toBe(true)
+    expect(airspace.vault.progress.put).toHaveBeenCalledTimes(1)
   })
 
   it('does nothing without a session', async () => {
